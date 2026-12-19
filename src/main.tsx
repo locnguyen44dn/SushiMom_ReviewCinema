@@ -8,3 +8,5 @@ const tv = /Android TV|GoogleTV|AFT|MiTV|MIBOX|SmartTV|Tizen|Web0S|BRAVIA/i.test
 if (tv) { document.documentElement.classList.add('tv'); enableSpatialNav() }
 
 createRoot(document.getElementById('root')!).render(<App tv={tv} />)
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js')

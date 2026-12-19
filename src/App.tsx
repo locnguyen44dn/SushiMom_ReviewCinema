@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import Player from './Player'
-import { fbEnabled, getCode, startSync, stopSync, toggle, useStore } from './store'
+import { login, logout, toggle, useAuth, useStore, warmUp } from './store'
 
 export type Video = { id: string; title: string; name: string; eps?: string; ch: string; pub: string; country: 'han' | 'trung' | 'khac' }
 type Data = { updated: string; channels: { id: string; name: string }[]; videos: Video[] }
@@ -29,6 +29,7 @@ export default function App({ tv }: { tv: boolean }) {
   const [showSync, setShowSync] = useState(false)
   const [limit, setLimit] = useState(48)
   const st = useStore()
+  const auth = useAuth()
 
   useEffect(() => {
     fetch('./data/videos.json', { cache: 'no-cache' }).then(r => r.json()).then(setData).catch(() => setError(true))
@@ -73,8 +74,8 @@ export default function App({ tv }: { tv: boolean }) {
             <h1 className="text-xl font-bold whitespace-nowrap"><span className="text-rose-500">▶</span> Phim Của Em</h1>
             <input value={q} onChange={e => setQ(e.target.value)} placeholder="Tìm phim… (gõ không dấu cũng được)"
               className="flex-1 min-w-0 bg-white/10 rounded-xl px-3 py-2 text-sm outline-none focus:bg-white/15" />
-            <button onClick={() => setShowSync(true)} className="p-2 rounded-xl hover:bg-white/10" title="Đồng bộ thiết bị">
-              {getCode() ? '🔗' : '⚙️'}
+            <button onClick={() => setShowSync(true)} className="p-2 rounded-xl hover:bg-white/10" title="Đăng nhập để đồng bộ">
+              {auth.status === 'ok' ? '👤' : auth.status === 'denied' ? '⚠️' : '🔑'}
             </button>
           </div>
           <nav className="flex gap-1 overflow-x-auto no-scrollbar">
@@ -141,29 +142,40 @@ export default function App({ tv }: { tv: boolean }) {
 }
 
 function SyncDialog({ onClose }: { onClose: () => void }) {
-  const [code, setCode] = useState(getCode())
+  const auth = useAuth()
+  const [email, setEmail] = useState('')
+  const [pw, setPw] = useState('')
   const [msg, setMsg] = useState('')
-  const linked = !!getCode()
-  const btn = 'px-4 py-2 rounded-xl text-sm font-medium'
-  const gen = () => setCode(Array.from(crypto.getRandomValues(new Uint8Array(10)), b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join(''))
+  const [busy, setBusy] = useState(false)
+  useEffect(warmUp, [])
+  const btn = 'px-4 py-2.5 rounded-xl text-sm font-medium disabled:opacity-50'
+  const inp = 'w-full bg-white/10 rounded-xl px-3 py-2.5 outline-none focus:bg-white/15'
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault(); setBusy(true); setMsg('')
+    const err = await login(email, pw)
+    setBusy(false)
+    if (err) setMsg(err); else onClose()
+  }
   return (
     <div data-modal className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" onClick={onClose}>
       <div className="w-full max-w-md bg-zinc-900 rounded-2xl p-5 space-y-4" onClick={e => e.stopPropagation()}>
         <h2 className="text-lg font-semibold">Đồng bộ điện thoại · TV · Mac</h2>
-        {!fbEnabled ? (
-          <p className="text-sm text-zinc-400">Chưa bật đồng bộ (cần cấu hình Firebase). Hiện tại "Xem sau / Đã xem" chỉ lưu trên thiết bị này.</p>
-        ) : (
+        {auth.status === 'ok' || auth.status === 'denied' ? (
           <>
-            <p className="text-sm text-zinc-400">Nhập cùng một <b>mã gia đình</b> trên mọi thiết bị để dùng chung danh sách Xem sau, Đã xem, Xem tiếp. Thiết bị đầu tiên bấm "Tạo mã mới".</p>
-            <input value={code} onChange={e => setCode(e.target.value)} placeholder="Mã gia đình (≥ 8 ký tự)"
-              className="w-full bg-white/10 rounded-xl px-3 py-2.5 font-mono tracking-widest text-center text-lg outline-none" />
-            {msg && <p className="text-sm text-emerald-400">{msg}</p>}
-            <div className="flex flex-wrap gap-2">
-              <button className={btn + ' bg-rose-600'} onClick={async () => setMsg(await startSync(code) ? 'Đã kết nối ✓' : 'Mã cần ít nhất 8 ký tự')}>Kết nối</button>
-              {!linked && <button className={btn + ' bg-white/10'} onClick={gen}>Tạo mã mới</button>}
-              {linked && <button className={btn + ' bg-white/10'} onClick={() => { stopSync(); setCode(''); setMsg('Đã ngắt đồng bộ') }}>Ngắt</button>}
-            </div>
+            <p className="text-sm">Đang đăng nhập: <b>{auth.email}</b></p>
+            {auth.status === 'denied'
+              ? <p className="text-sm text-amber-400">Tài khoản này chưa được cấp quyền đồng bộ. Nhờ người quản lý thêm vào danh sách nhé.</p>
+              : <p className="text-sm text-emerald-400">Đã đồng bộ ✓ Xem sau, Đã xem, Xem tiếp dùng chung trên mọi thiết bị.</p>}
+            <button className={btn + ' bg-white/10'} onClick={() => logout()}>Đăng xuất</button>
           </>
+        ) : (
+          <form onSubmit={submit} className="space-y-3">
+            <p className="text-sm text-zinc-400">Đăng nhập để dùng chung danh sách trên mọi thiết bị. Không đăng nhập vẫn xem phim bình thường.</p>
+            <input className={inp} type="email" autoComplete="username" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} required />
+            <input className={inp} type="password" autoComplete="current-password" placeholder="Mật khẩu" value={pw} onChange={e => setPw(e.target.value)} required />
+            {msg && <p className="text-sm text-rose-400">{msg}</p>}
+            <button className={btn + ' bg-rose-600 w-full'} disabled={busy}>{busy ? 'Đang đăng nhập…' : 'Đăng nhập'}</button>
+          </form>
         )}
         <button className={btn + ' bg-white/10 w-full'} onClick={onClose}>Đóng</button>
       </div>

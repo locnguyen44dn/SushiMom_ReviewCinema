@@ -18,9 +18,16 @@ Lấy channel ID: mở trang kênh → xem nguồn trang → tìm `canonical` (d
 - Cách 2: mở web bằng trình duyệt trên TV, thêm `?tv` vào cuối link để bật giao diện TV
   (chữ to, điều khiển bằng phím mũi tên trên remote).
 
-## Bật đồng bộ giữa các thiết bị (Firebase, miễn phí)
-1. console.firebase.google.com → tạo project → Build → Firestore Database → Create (production mode).
-2. Firestore → Rules → dán nội dung `firestore.rules` → Publish.
-3. Project settings → Your apps → Web app → lấy `apiKey`, `projectId`, `appId`.
-4. GitHub repo → Settings → Secrets → Actions: thêm `VITE_FB_API_KEY`, `VITE_FB_PROJECT_ID`, `VITE_FB_APP_ID`.
-5. Trên web bấm ⚙️ → "Tạo mã mới" → nhập cùng mã đó trên TV / Mac / điện thoại.
+## Đồng bộ giữa các thiết bị (Firebase project `phim-cua-em`)
+- Đăng nhập bằng email + mật khẩu (nút 🔑 trên cùng). Không đăng nhập vẫn xem được, chỉ lưu trên máy đó.
+- Chỉ các UID trong `firestore.rules` mới đọc/ghi được. Thêm người: Firebase console → Authentication →
+  Add user → copy UID → thêm vào `firestore.rules` → `npx firebase-tools deploy --only firestore:rules`.
+- Cấu hình web nằm ở `src/firebase-config.ts` (được phép công khai).
+
+## Cài lên điện thoại
+- iPhone: mở link bằng Safari → Chia sẻ → Thêm vào MH chính.
+- Android: Chrome → ⋮ → Cài đặt ứng dụng.
+- Đổi file trong `public/` (icon, manifest) thì tăng `CACHE` trong `public/sw.js`.
+
+---
+© 2026 LocNguyen. Bảo lưu mọi quyền — xem `LICENSE`.

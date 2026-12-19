@@ -1,11 +1,12 @@
 // Trạng thái cá nhân (Xem sau / Đã xem / Xem tiếp). Luôn lưu localStorage;
-// nếu có cấu hình Firebase + mã gia đình thì đồng bộ qua Firestore (last-write-wins).
+// khi đăng nhập thì đồng bộ qua Firestore giữa TV, điện thoại, Mac.
 import { useSyncExternalStore } from 'react'
+import { firebaseConfig } from './firebase-config'
 
 export type Prog = { t: number; d: number; at: number }
 export type St = { saved: Record<string, number>; watched: Record<string, number>; prog: Record<string, Prog>; u: number }
 
-const KEY = 'pce-state', CODE_KEY = 'pce-family'
+const KEY = 'pce-state', AUTH_KEY = 'pce-auth'
 const empty = (): St => ({ saved: {}, watched: {}, prog: {}, u: 0 })
 let state: St = (() => { try { return { ...empty(), ...JSON.parse(localStorage.getItem(KEY) || '{}') } } catch { return empty() } })()
 const subs = new Set<() => void>()
@@ -38,11 +39,13 @@ export function setProg(id: string, t: number, d: number) {
   commit({ ...state, prog, u: Date.now() })
 }
 
-// ---------- Đồng bộ Firebase (tuỳ chọn) ----------
-const env = import.meta.env
-const cfg = { apiKey: env.VITE_FB_API_KEY, projectId: env.VITE_FB_PROJECT_ID, appId: env.VITE_FB_APP_ID, authDomain: `${env.VITE_FB_PROJECT_ID}.firebaseapp.com` }
-export const fbEnabled = !!cfg.apiKey
-export const getCode = () => localStorage.getItem(CODE_KEY) || ''
+// ---------- Đồng bộ Firebase: đăng nhập email + mật khẩu ----------
+// Firebase chỉ được tải khi máy này đã từng đăng nhập hoặc khi mở hộp đăng nhập (giữ app nhẹ trên TV).
+export type Auth = { email: string | null; status: 'off' | 'loading' | 'ok' | 'denied' }
+let auth: Auth = { email: null, status: localStorage.getItem(AUTH_KEY) ? 'loading' : 'off' }
+const authSubs = new Set<() => void>()
+const setAuth = (a: Auth) => { auth = a; authSubs.forEach(f => f()) }
+export const useAuth = () => useSyncExternalStore(cb => { authSubs.add(cb); return () => { authSubs.delete(cb) } }, () => auth)
 
 let pushFn: ((s: St) => Promise<void>) | null = null
 let unsub: (() => void) | null = null
@@ -54,25 +57,49 @@ function schedulePush() {
   timer = setTimeout(() => pushFn?.(state).catch(e => console.warn('sync', e)), 1500)
 }
 
-export async function startSync(code: string) {
-  code = code.trim().toLowerCase()
-  if (!fbEnabled || code.length < 8) return false
-  localStorage.setItem(CODE_KEY, code)
-  const { initializeApp, getApps } = await import('firebase/app')
-  const { getFirestore, doc, onSnapshot, setDoc } = await import('firebase/firestore')
-  const app = getApps()[0] ?? initializeApp(cfg)
-  const ref = doc(getFirestore(app), 'families', code)
-  unsub?.()
-  pushFn = s => setDoc(ref, s)
-  unsub = onSnapshot(ref, snap => {
-    const remote = snap.data() as St | undefined
-    if (!remote) { schedulePush(); return }
-    if ((remote.u || 0) > state.u) commit({ ...empty(), ...remote }, false)
-    else if ((remote.u || 0) < state.u) schedulePush()
-  })
-  return true
+// Lần đầu nối với dữ liệu trên mạng: gộp cả hai bên để không mất gì.
+function merge(a: St, b: St): St {
+  const prog = { ...a.prog }
+  for (const [k, v] of Object.entries(b.prog || {})) if (!prog[k] || prog[k].at < v.at) prog[k] = v
+  return { saved: { ...a.saved, ...b.saved }, watched: { ...a.watched, ...b.watched }, prog, u: Date.now() }
 }
 
-export function stopSync() { unsub?.(); unsub = null; pushFn = null; localStorage.removeItem(CODE_KEY) }
+type FB = { login: (e: string, p: string) => Promise<unknown>; logout: () => Promise<void> }
+let fb: Promise<FB> | null = null
+const loadFb = () => fb ??= (async () => {
+  const [{ initializeApp }, A, F] = await Promise.all([import('firebase/app'), import('firebase/auth'), import('firebase/firestore')])
+  const app = initializeApp(firebaseConfig)
+  const au = A.getAuth(app)
+  const ref = F.doc(F.getFirestore(app), 'shared', 'main')
+  A.onAuthStateChanged(au, u => {
+    unsub?.(); unsub = null; pushFn = null
+    if (!u) { localStorage.removeItem(AUTH_KEY); setAuth({ email: null, status: 'off' }); return }
+    localStorage.setItem(AUTH_KEY, '1')
+    setAuth({ email: u.email, status: 'ok' })
+    pushFn = s => F.setDoc(ref, s)
+    let first = true
+    unsub = F.onSnapshot(ref, snap => {
+      const remote = snap.data() as St | undefined
+      if (first) { first = false; commit(remote ? merge(state, remote) : { ...state, u: Date.now() }); return }
+      if (!remote) return
+      if ((remote.u || 0) > state.u) commit({ ...empty(), ...remote }, false)
+    }, () => setAuth({ email: u.email, status: 'denied' }))
+  })
+  return { login: (e, p) => A.signInWithEmailAndPassword(au, e, p), logout: () => A.signOut(au) }
+})()
 
-if (fbEnabled && getCode()) startSync(getCode())
+const MSG: Record<string, string> = {
+  'auth/invalid-credential': 'Sai email hoặc mật khẩu.',
+  'auth/invalid-email': 'Email không đúng định dạng.',
+  'auth/too-many-requests': 'Thử sai nhiều lần, đợi một lát rồi thử lại.',
+  'auth/network-request-failed': 'Không có mạng.',
+  'auth/operation-not-allowed': 'Chưa bật đăng nhập Email/Password trong Firebase.',
+}
+export async function login(email: string, pw: string): Promise<string | null> {
+  try { await (await loadFb()).login(email.trim(), pw); return null }
+  catch (e: any) { return MSG[e?.code] ?? 'Không đăng nhập được (' + (e?.code ?? e) + ').' }
+}
+export async function logout() { await (await loadFb()).logout() }
+export const warmUp = () => { loadFb() }
+
+if (localStorage.getItem(AUTH_KEY)) loadFb()

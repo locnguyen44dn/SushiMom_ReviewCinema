@@ -1,9 +1,12 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{db}/documents {
-    // Mỗi gia đình 1 document, id = mã gia đình (dài, khó đoán). Không cho liệt kê.
-    match /families/{code} {
-      allow get, create, update: if code.size() >= 8;
+    // Chỉ 2 tài khoản trong danh sách này được đọc/ghi danh sách xem phim chung.
+    function laNguoiNha() {
+      return request.auth != null && request.auth.uid in [];
+    }
+    match /shared/{doc} {
+      allow read, write: if laNguoiNha();
     }
   }
 }

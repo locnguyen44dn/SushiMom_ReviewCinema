@@ -4,3 +4,4 @@ html.tv { font-size: 22px; }
 html.tv :focus { outline: 4px solid #fbbf24; outline-offset: 3px; transform: scale(1.04); transition: transform .12s; }
 :focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+header { padding-top: env(safe-area-inset-top); }

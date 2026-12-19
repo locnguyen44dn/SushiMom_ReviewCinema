@@ -65,6 +65,10 @@ for (const c of CH) {
   }
 }
 
+// Áp lại nhãn quốc gia cho mọi video (kể cả video cũ) theo channels.json hiện tại
+const defCountry = Object.fromEntries(CH.map(c => [c.id, c.country]))
+for (const v of byId.values()) if (defCountry[v.ch]) v.country = country(v.title, defCountry[v.ch])
+
 const videos = [...byId.values()].sort((a, b) => b.pub.localeCompare(a.pub)).slice(0, MAX)
 await fs.writeFile(OUT, JSON.stringify({ updated: new Date().toISOString(), channels, videos }))
 console.log(`+${added} video mới, tổng ${videos.length}`)

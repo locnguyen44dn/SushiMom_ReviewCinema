@@ -2,12 +2,13 @@ import { useEffect, useMemo, useState } from 'react'
 import Player from './Player'
 import { login, logout, toggle, useAuth, useStore, warmUp } from './store'
 
-export type Video = { id: string; title: string; name: string; eps?: string; ch: string; pub: string; country: 'han' | 'trung' | 'khac' }
+export type Video = { id: string; title: string; name: string; eps?: string; ch: string; pub: string; country: 'han' | 'trung' | 'khac'; kind?: 'nguoi' | 'ai' }
 type Data = { updated: string; channels: { id: string; name: string }[]; videos: Video[] }
 type Tab = 'new' | 'cont' | 'saved' | 'watched'
 
 const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase()
 const COUNTRIES = [['all', 'Tất cả'], ['han', '🇰🇷 Hàn'], ['trung', '🇨🇳 Trung'], ['khac', '🌏 Khác']] as const
+const KINDS = [['all', 'Tất cả'], ['nguoi', '🎬 Người đóng'], ['ai', '🤖 Phim AI']] as const
 const TABS: [Tab, string][] = [['new', 'Mới nhất'], ['cont', 'Xem tiếp'], ['saved', 'Xem sau'], ['watched', 'Đã xem']]
 
 function ago(iso: string) {
@@ -23,6 +24,8 @@ export default function App({ tv }: { tv: boolean }) {
   const [error, setError] = useState(false)
   const [tab, setTab] = useState<Tab>('new')
   const [country, setCountry] = useState('all')
+  const [kind, setKindState] = useState(() => localStorage.getItem('pce-kind') || 'all')
+  const setKind = (k: string) => { setKindState(k); localStorage.setItem('pce-kind', k) }
   const [ch, setCh] = useState('all')
   const [q, setQ] = useState('')
   const [playing, setPlaying] = useState<Video | null>(null)
@@ -52,14 +55,15 @@ export default function App({ tv }: { tv: boolean }) {
     if (tab === 'cont') vs = vs.filter(v => st.prog[v.id] && !st.watched[v.id]).sort((a, b) => st.prog[b.id].at - st.prog[a.id].at)
     if (tab === 'saved') vs = vs.filter(v => st.saved[v.id]).sort((a, b) => st.saved[b.id] - st.saved[a.id])
     if (tab === 'watched') vs = vs.filter(v => st.watched[v.id]).sort((a, b) => st.watched[b.id] - st.watched[a.id])
+    if (kind !== 'all') vs = vs.filter(v => (v.kind ?? 'nguoi') === kind)
     if (country !== 'all') vs = vs.filter(v => v.country === country)
     if (ch !== 'all') vs = vs.filter(v => v.ch === ch)
     const nq = norm(q.trim())
     if (nq) vs = vs.filter(v => norm(v.title).includes(nq))
     return vs
-  }, [data, tab, country, ch, q, st])
+  }, [data, tab, kind, country, ch, q, st])
 
-  useEffect(() => setLimit(48), [tab, country, ch, q])
+  useEffect(() => setLimit(48), [tab, kind, country, ch, q])
 
   const idx = playing ? list.findIndex(v => v.id === playing.id) : -1
   const next = idx >= 0 && idx < list.length - 1 ? () => setPlaying(list[idx + 1]) : undefined
@@ -84,6 +88,12 @@ export default function App({ tv }: { tv: boolean }) {
                 className={`px-3 py-1.5 rounded-lg text-sm font-medium ${tab === k ? 'bg-white text-black' : 'text-zinc-300 hover:bg-white/10'}`}>{label}</button>
             ))}
           </nav>
+          <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-white/5 max-w-md">
+            {KINDS.map(([k, label]) => (
+              <button key={k} onClick={() => setKind(k)}
+                className={`py-1.5 rounded-lg text-sm font-medium whitespace-nowrap ${kind === k ? 'bg-rose-600 text-white' : 'text-zinc-300 hover:bg-white/10'}`}>{label}</button>
+            ))}
+          </div>
           <div className="flex gap-2 overflow-x-auto no-scrollbar">
             {COUNTRIES.map(([k, label]) => <button key={k} className={chip(country === k)} onClick={() => setCountry(k)}>{label}</button>)}
             <span className="w-px bg-white/10 mx-1 shrink-0" />
@@ -110,6 +120,7 @@ export default function App({ tv }: { tv: boolean }) {
                   <div className="relative aspect-video rounded-xl overflow-hidden bg-zinc-800">
                     <img src={`https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`} alt="" loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition" />
                     {v.eps && <span className="absolute top-2 left-2 text-[11px] font-semibold bg-black/75 rounded px-1.5 py-0.5">{v.eps}</span>}
+                    {v.kind === 'ai' && <span className="absolute bottom-2 left-2 text-[11px] font-semibold bg-violet-600/90 rounded px-1.5 py-0.5">🤖 AI</span>}
                     {st.watched[v.id] && <span className="absolute top-2 right-2 text-[11px] font-semibold bg-emerald-600 rounded px-1.5 py-0.5">✓ Đã xem</span>}
                     {p && !st.watched[v.id] && p.d > 0 && (
                       <div className="absolute bottom-0 inset-x-0 h-1 bg-white/20"><div className="h-full bg-rose-500" style={{ width: `${Math.min(100, (p.t / p.d) * 100)}%` }} /></div>

@@ -37,20 +37,25 @@ async function isShort(id) {
   } catch { return false }
 }
 
+// Phim AI hay người đóng: theo mặc định của kênh, tiêu đề/mô tả nhắc tới AI thì tính là AI
+function kind(text, def) {
+  return /(tao bang ai|tao boi ai|#phimai\b|#ai\b|\bai generated\b)/.test(norm(text)) ? 'ai' : (def || 'nguoi')
+}
+
 const channels = []
 let added = 0
 for (const c of CH) {
   try {
     const xml = await (await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${c.id}`)).text()
     const name = dec(pick(xml, /<title>(.*?)<\/title>/) || c.id)
-    channels.push({ id: c.id, name, country: c.country })
+    channels.push({ id: c.id, name, country: c.country, type: c.type })
     for (const e of xml.split('<entry>').slice(1)) {
       const id = pick(e, /<yt:videoId>(.*?)<\/yt:videoId>/)
       if (!id) continue
       const title = dec(pick(e, /<media:title>(.*?)<\/media:title>/) || '')
-      if (byId.has(id)) { byId.get(id).title = title; continue }
+      if (byId.has(id)) { const o = byId.get(id); o.title = title; o.kind ??= c.type || 'nguoi'; continue }
       if (e.includes('/shorts/') || await isShort(id)) continue
-      byId.set(id, { id, title, ...clean(title), ch: c.id, pub: pick(e, /<published>(.*?)<\/published>/), country: country(title, c.country) })
+      byId.set(id, { id, title, ...clean(title), ch: c.id, pub: pick(e, /<published>(.*?)<\/published>/), country: country(title, c.country), kind: kind(title + ' ' + (pick(e, /<media:description>([\s\S]*?)<\/media:description>/) || ''), c.type) })
       added++
     }
   } catch (err) {

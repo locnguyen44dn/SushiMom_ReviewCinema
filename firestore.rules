@@ -1,0 +1,9 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    // Mỗi gia đình 1 document, id = mã gia đình (dài, khó đoán). Không cho liệt kê.
+    match /families/{code} {
+      allow get, create, update: if code.size() >= 8;
+    }
+  }
+}

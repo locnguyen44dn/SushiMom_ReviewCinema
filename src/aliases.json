@@ -1,0 +1,18 @@
+{
+  "_huong_dan": "Gom các video cùng 1 phim nhưng mỗi kênh/mỗi lần đặt tên khác nhau. Mỗi dòng: \"Tên hiển thị\": [\"cụm tên khác\", ...]. Gõ có dấu hay không dấu đều được, không phân biệt hoa thường. Video được gom khi tên phim hoặc tiêu đề CHỨA một trong các cụm (cụm nên dài từ 3 chữ trở lên để tránh gom nhầm). Sửa xong commit + push là web tự cập nhật.",
+  "What A Boss Want 2026": [
+    "What A Boss Want",
+    "Ca Sĩ Vô Danh Hát Một Bài Khiến CEO"
+  ],
+  "Những Căn Phòng Ma Ám Đáng Sợ Nhất Nhật Bản": [
+    "Căn Phòng Ma Ám Đáng Sợ Nhất Nhật Bản"
+  ],
+  "Những Câu Chuyện Kinh Dị Đáng Sợ Nhất Hàn Quốc": [
+    "Câu Chuyện Kinh Dị Đáng Sợ Nhất Hàn Quốc",
+    "Câu Chuyện Kinh Dị Đáng Sợ Nhất Hàn Xẻng",
+    "Câu Chuyện Kinh Dị Đáng Sợ Nhất Xứ Sở Kim Chi"
+  ],
+  "Nhốt Ở Rừng 2 Năm, Hôn Phu Lấy Tiền Cưới Vợ Khác": [
+    "rừng 2 năm, hôn phu lấy tiền cưới vợ khác"
+  ]
+}

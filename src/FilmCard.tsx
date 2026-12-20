@@ -128,3 +128,45 @@ export function PartsSheet({ g, st, chName, onPlay, onClose }: {
     </div>
   )
 }
+
+// Hàng "Đang theo dõi": các bộ nhiều phần đang xem dở / đã lưu, bộ có phần mới lên đầu
+export type Follow = { g: Group; n: number; last: number }
+export function FollowRow({ items, st, onPlay, onParts }: {
+  items: Follow[]; st: St; onPlay: (v: Video) => void; onParts: (g: Group) => void
+}) {
+  if (!items.length) return null
+  return (
+    <section className="mb-6">
+      <h2 className="mb-2.5 text-base font-semibold flex items-center gap-2">
+        <span className="gold-text">Đang theo dõi</span><span className="text-xs font-normal text-zinc-500">{items.length} bộ</span>
+      </h2>
+      <div className="flex gap-3 overflow-x-auto no-scrollbar -mx-4 px-4 scroll-px-4 pb-1 snap-x">
+        {items.map(({ g, n }) => {
+          const v = target(g, st), parts = g.main.length
+          const done = g.main.filter(x => st.watched[x.id]).length
+          const label = partLabel(g, v)
+          const doing = st.prog[v.id] && !st.watched[v.id]
+          const status = n > 0 ? `Có ${n} phần mới` : doing ? `Đang xem ${label || 'dở'}` : done ? `Tiếp theo: ${label}` : 'Đã lưu · chưa xem'
+          return (
+            <div key={g.key} className="w-56 sm:w-64 shrink-0 snap-start group">
+              <button onClick={() => onPlay(v)} className="block w-full text-left rounded-xl">
+                <div className="relative aspect-video rounded-xl overflow-hidden bg-zinc-800 ring-1 ring-gold/25">
+                  <img src={thumb(v.id)} alt="" loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition" />
+                  <span className="absolute inset-0 grid place-items-center opacity-0 group-hover:opacity-100 transition"><span className="w-11 h-11 rounded-full gold-bg grid place-items-center text-lg shadow-lg">▶</span></span>
+                  {label && <span className={`${badge} absolute top-2 left-2 bg-black/75`}>{label}</span>}
+                  {n > 0 && <span className={`${badge} absolute top-2 right-2 gold-bg`}>MỚI +{n}</span>}
+                  {parts > 1 && <div className="absolute bottom-0 inset-x-0 h-1 bg-white/20"><div className="h-full bg-gold" style={{ width: `${(done / parts) * 100}%` }} /></div>}
+                </div>
+                <h3 className="mt-1.5 text-sm font-medium truncate">{g.name}</h3>
+              </button>
+              <div className="flex items-center gap-2 text-xs">
+                <span className={`truncate flex-1 ${n > 0 ? 'text-gold-soft font-medium' : 'text-zinc-400'}`}>{status}{parts > 1 && <span className="text-zinc-500"> · {done}/{parts}</span>}</span>
+                <button onClick={() => onParts(g)} className="shrink-0 px-1.5 py-0.5 rounded hover:bg-white/10 text-zinc-300" title="Danh sách phần">📚</button>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    </section>
+  )
+}

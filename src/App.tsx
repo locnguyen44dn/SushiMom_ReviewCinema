@@ -3,8 +3,8 @@ import Player from './Player'
 import Greeting from './Greeting'
 import Picker, { type Item } from './Picker'
 import { GENRES, genresOf, norm } from './filters'
-import { FilmCard, PartsSheet, ago } from './FilmCard'
-import { buildGroups, single, target, type Group } from './groups'
+import { FilmCard, FollowRow, PartsSheet, ago, type Follow } from './FilmCard'
+import { buildGroups, fresh, single, target, type Group } from './groups'
 import { login, logout, toggle, useAuth, useStore, warmUp } from './store'
 
 export type Video = { id: string; title: string; name: string; eps?: string; ch: string; pub: string; country: 'han' | 'trung' | 'khac'; kind?: 'nguoi' | 'ai' }
@@ -138,6 +138,20 @@ export default function App({ tv }: { tv: boolean }) {
     return res
   }, [list, grouped, G])
 
+  // Đang theo dõi: bộ nhiều video đã xem/lưu, chưa xem hết (hoặc có phần mới)
+  const follow = useMemo(() => {
+    const res: Follow[] = []
+    for (const g of G.groups.values()) {
+      if (g.all.length < 2) continue
+      const last = Math.max(0, ...g.all.map(v => Math.max(st.watched[v.id] ?? 0, st.prog[v.id]?.at ?? 0, st.saved[v.id] ?? 0)))
+      if (!last) continue
+      const n = fresh(g, st)
+      if (!n && g.main.every(v => st.watched[v.id])) continue
+      res.push({ g, n, last })
+    }
+    return res.sort((a, b) => +(b.n > 0) - +(a.n > 0) || b.last - a.last).slice(0, 12)
+  }, [G, st])
+
   // Phát tiếp: phần kế tiếp của cùng bộ, hết bộ thì sang thẻ kế tiếp
   const pg = playing && grouped ? groupOf(playing) : null
   const nextVid = (() => {
@@ -235,6 +249,7 @@ export default function App({ tv }: { tv: boolean }) {
           </div>
         )}
         {data && tab === 'new' && !q.trim() && <Greeting cont={cont} onOpen={open} />}
+        {data && tab === 'new' && !filtered && <FollowRow items={follow} st={st} onPlay={open} onParts={setSheet} />}
         {error && <p className="text-center text-zinc-400 py-20">Không tải được dữ liệu. Thử tải lại trang nhé.</p>}
         {!data && !error && <p className="text-center text-zinc-400 py-20">Đang tải…</p>}
         {data && list.length === 0 && (

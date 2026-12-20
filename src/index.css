@@ -34,3 +34,7 @@ html.tv :focus { outline: 4px solid #fbbf24; outline-offset: 3px; transform: sca
 :focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 header { padding-top: env(safe-area-inset-top); }
+
+/* Sinh nhật 5/12 */
+html.bday header { border-bottom-color: #f0789a80; }
+html.bday #splash p { font-size: 18px; font-weight: 700; color: #fde2ea; }

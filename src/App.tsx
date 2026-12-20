@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import Player from './Player'
+import Greeting from './Greeting'
 import { login, logout, toggle, useAuth, useStore, warmUp } from './store'
 
 export type Video = { id: string; title: string; name: string; eps?: string; ch: string; pub: string; country: 'han' | 'trung' | 'khac'; kind?: 'nguoi' | 'ai' }
@@ -67,6 +68,12 @@ export default function App({ tv }: { tv: boolean }) {
 
   useEffect(() => setLimit(48), [tab, kind, country, ch, q])
 
+  const cont = useMemo(() => {
+    if (!data) return null
+    const ids = Object.entries(st.prog).filter(([id]) => !st.watched[id]).sort((a, b) => b[1].at - a[1].at).map(([id]) => id)
+    return ids.map(id => data.videos.find(v => v.id === id)).find(Boolean) ?? null
+  }, [data, st])
+
   const idx = playing ? list.findIndex(v => v.id === playing.id) : -1
   const next = idx >= 0 && idx < list.length - 1 ? () => setPlaying(list[idx + 1]) : undefined
 
@@ -106,6 +113,7 @@ export default function App({ tv }: { tv: boolean }) {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 pt-4">
+        {data && tab === 'new' && !q.trim() && <Greeting cont={cont} onOpen={open} />}
         {error && <p className="text-center text-zinc-400 py-20">Không tải được dữ liệu. Thử tải lại trang nhé.</p>}
         {!data && !error && <p className="text-center text-zinc-400 py-20">Đang tải…</p>}
         {data && list.length === 0 && (

@@ -20,6 +20,17 @@
       <div class="wm"><span class="rap">RẠP</span><span class="num">0512</span></div>
       <p>Phòng chiếu riêng của Hêu</p>
     </div>
+    <script>
+      // Ngày 5/12 (giờ Việt Nam) hoặc ?bday: màn hình chào đổi lời chúc sinh nhật
+      try {
+        var p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', day: 'numeric', month: 'numeric' }).formatToParts(new Date())
+        var v = function (t) { return +p.filter(function (x) { return x.type === t })[0].value }
+        if (/[?&]bday/.test(location.search) || (v('day') === 5 && v('month') === 12)) {
+          document.querySelector('#splash p').textContent = '🎂 Chúc mừng sinh nhật Hêu!'
+          document.documentElement.classList.add('bday')
+        }
+      } catch (e) {}
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

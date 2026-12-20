@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import Player from './Player'
 import Greeting from './Greeting'
+import ChannelPicker from './ChannelPicker'
 import { login, logout, toggle, useAuth, useStore, warmUp } from './store'
 
 export type Video = { id: string; title: string; name: string; eps?: string; ch: string; pub: string; country: 'han' | 'trung' | 'khac'; kind?: 'nguoi' | 'ai' }
-type Data = { updated: string; channels: { id: string; name: string }[]; videos: Video[] }
+type Data = { updated: string; channels: { id: string; name: string; country?: string; type?: string }[]; videos: Video[] }
 type Tab = 'new' | 'cont' | 'saved' | 'watched'
 
 const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase()
@@ -31,6 +32,7 @@ export default function App({ tv }: { tv: boolean }) {
   const [q, setQ] = useState('')
   const [playing, setPlaying] = useState<Video | null>(null)
   const [showSync, setShowSync] = useState(false)
+  const [showCh, setShowCh] = useState(false)
   const [limit, setLimit] = useState(48)
   const st = useStore()
   const auth = useAuth()
@@ -106,8 +108,10 @@ export default function App({ tv }: { tv: boolean }) {
           <div className="flex gap-2 overflow-x-auto no-scrollbar">
             {COUNTRIES.map(([k, label]) => <button key={k} className={chip(country === k)} onClick={() => setCountry(k)}>{label}</button>)}
             <span className="w-px bg-white/10 mx-1 shrink-0" />
-            <button className={chip(ch === 'all')} onClick={() => setCh('all')}>Mọi kênh</button>
-            {data?.channels.map(c => <button key={c.id} className={chip(ch === c.id)} onClick={() => setCh(c.id)}>{c.name}</button>)}
+            <button className={chip(ch !== 'all') + ' inline-flex items-center gap-1.5 max-w-[60vw]'} onClick={() => setShowCh(true)}>
+              <span className="truncate">📺 {ch === 'all' ? 'Mọi kênh' : chName[ch] ?? 'Kênh'}</span><span className="text-xs opacity-70">▾</span>
+            </button>
+            {ch !== 'all' && <button className={chip(false) + ' px-2.5'} onClick={() => setCh('all')} title="Bỏ lọc kênh">✕</button>}
           </div>
         </div>
       </header>
@@ -158,6 +162,10 @@ export default function App({ tv }: { tv: boolean }) {
 
       {playing && <Player v={playing} chName={chName[playing.ch]} onClose={close} onNext={next} />}
       {showSync && <SyncDialog onClose={() => setShowSync(false)} />}
+      {showCh && data && (
+        <ChannelPicker channels={data.channels} value={ch} onChange={setCh} onClose={() => setShowCh(false)}
+          videos={data.videos.filter(v => (kind === 'all' || (v.kind ?? 'nguoi') === kind) && (country === 'all' || v.country === country))} />
+      )}
     </div>
   )
 }

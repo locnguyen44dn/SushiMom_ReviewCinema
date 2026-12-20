@@ -13,7 +13,9 @@ const loadApi = () => api ??= new Promise(res => {
   document.head.appendChild(s)
 })
 
-export default function Player({ v, chName, onClose, onNext }: { v: Video; chName: string; onClose: () => void; onNext?: () => void }) {
+export default function Player({ v, chName, onClose, onNext, parts, onPick }: {
+  v: Video; chName: string; onClose: () => void; onNext?: () => void; parts?: Video[]; onPick?: (v: Video) => void
+}) {
   const box = useRef<HTMLDivElement>(null)
   const player = useRef<any>(null)
   const st = useStore()
@@ -67,13 +69,23 @@ export default function Player({ v, chName, onClose, onNext }: { v: Video; chNam
         </div>
         <div className="p-4 space-y-3">
           <h2 className="text-lg font-semibold leading-snug">{v.name}</h2>
-          <p className="text-sm text-zinc-400">{chName}{v.eps && ` · ${v.eps}`}</p>
+          <p className="text-sm text-zinc-400">{chName}{v.eps && ` · ${v.eps}`}{parts && parts.includes(v) && ` · Phần ${parts.indexOf(v) + 1}/${parts.length}`}</p>
+          {parts && onPick && (
+            <div className="flex gap-1.5 overflow-x-auto no-scrollbar py-1" aria-label="Chọn phần">
+              {parts.map((x, i) => (
+                <button key={x.id} onClick={() => onPick(x)} title={`Phần ${i + 1}`}
+                  className={`shrink-0 min-w-10 h-10 px-2 rounded-lg text-sm font-semibold tabular-nums ${x.id === v.id ? 'gold-bg' : st.watched[x.id] ? 'bg-emerald-900/60 text-emerald-300' : 'bg-white/10 hover:bg-white/20'}`}>
+                  {st.watched[x.id] && x.id !== v.id ? '✓' : i + 1}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="flex flex-wrap gap-2">
             <button className={btn} onClick={onClose}>← Quay lại</button>
             <a href={yt} target="_blank" rel="noreferrer" className={btn + ' gold-bg hover:brightness-110'}>📺 Mở YouTube / Cast lên TV</a>
             <button className={btn} onClick={() => toggle('saved', v.id)}>{st.saved[v.id] ? '★ Đã lưu' : '☆ Xem sau'}</button>
             <button className={btn} onClick={() => toggle('watched', v.id)}>{st.watched[v.id] ? '✓ Đã xem' : '○ Đánh dấu đã xem'}</button>
-            {onNext && <button className={btn} onClick={onNext}>Video tiếp ⏭</button>}
+            {onNext && <button className={btn} onClick={onNext}>{parts && parts.indexOf(v) >= 0 && parts.indexOf(v) < parts.length - 1 ? 'Phần tiếp ⏭' : 'Video tiếp ⏭'}</button>}
           </div>
           <p className="text-xs text-zinc-500">Mẹo: bấm "Mở YouTube / Cast" trên điện thoại, rồi bấm biểu tượng Cast trong app YouTube để chiếu lên TV Xiaomi.</p>
         </div>

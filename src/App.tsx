@@ -3,6 +3,8 @@ import Player from './Player'
 import Greeting from './Greeting'
 import Picker, { type Item } from './Picker'
 import { GENRES, genresOf, norm } from './filters'
+import { FilmCard, PartsSheet, ago } from './FilmCard'
+import { buildGroups, single, target, type Group } from './groups'
 import { login, logout, toggle, useAuth, useStore, warmUp } from './store'
 
 export type Video = { id: string; title: string; name: string; eps?: string; ch: string; pub: string; country: 'han' | 'trung' | 'khac'; kind?: 'nguoi' | 'ai' }
@@ -29,14 +31,6 @@ function useSaved(key: string, def: string) {
   return [v, (x: string) => { setV(x); localStorage.setItem(key, x) }] as const
 }
 
-function ago(iso: string) {
-  const m = (Date.now() - Date.parse(iso)) / 60000
-  if (m < 60) return `${Math.max(1, Math.round(m))} phút trước`
-  if (m < 1440) return `${Math.round(m / 60)} giờ trước`
-  if (m < 43200) return `${Math.round(m / 1440)} ngày trước`
-  return new Date(iso).toLocaleDateString('vi-VN')
-}
-
 export default function App({ tv }: { tv: boolean }) {
   const [data, setData] = useState<Data | null>(null)
   const [error, setError] = useState(false)
@@ -45,6 +39,9 @@ export default function App({ tv }: { tv: boolean }) {
   const [country, setCountry] = useSaved('pce-country', 'all')
   const [genre, setGenre] = useSaved('pce-genre', 'all')
   const [sort, setSort] = useSaved('pce-sort', 'new')
+  const [grp, setGrp] = useSaved('pce-group', '1')
+  const grouped = grp === '1'
+  const [sheet, setSheet] = useState<Group | null>(null)
   const [ch, setCh] = useState('all')
   const [q, setQ] = useState('')
   const [playing, setPlaying] = useState<Video | null>(null)
@@ -131,8 +128,31 @@ export default function App({ tv }: { tv: boolean }) {
     return ids.map(id => data.videos.find(v => v.id === id)).find(Boolean) ?? null
   }, [data, st])
 
-  const idx = playing ? list.findIndex(v => v.id === playing.id) : -1
-  const next = idx >= 0 && idx < list.length - 1 ? () => setPlaying(list[idx + 1]) : undefined
+  // Gom video cùng phim thành thẻ phim (giữ thứ tự của danh sách đã lọc/sắp xếp)
+  const G = useMemo(() => buildGroups(data?.videos ?? []), [data])
+  const groupOf = (v: Video) => G.groups.get(G.keyOf[v.id]) ?? single(v)
+  const items = useMemo(() => {
+    if (!grouped) return list.map(single)
+    const seen = new Set<string>(), res: Group[] = []
+    for (const v of list) { const k = G.keyOf[v.id]; if (!seen.has(k)) { seen.add(k); res.push(G.groups.get(k)!) } }
+    return res
+  }, [list, grouped, G])
+
+  // Phát tiếp: phần kế tiếp của cùng bộ, hết bộ thì sang thẻ kế tiếp
+  const pg = playing && grouped ? groupOf(playing) : null
+  const nextVid = (() => {
+    if (!playing) return undefined
+    if (pg) {
+      const i = pg.main.indexOf(playing)
+      if (i >= 0 && i < pg.main.length - 1) return pg.main[i + 1]
+      const gi = items.findIndex(g => g.key === pg.key)
+      return gi >= 0 && gi < items.length - 1 ? target(items[gi + 1], st) : undefined
+    }
+    const i = list.findIndex(v => v.id === playing.id)
+    return i >= 0 && i < list.length - 1 ? list[i + 1] : undefined
+  })()
+  const next = nextVid ? () => setPlaying(nextVid) : undefined
+  const playFromSheet = (v: Video) => { setSheet(null); open(v) }
 
   const filtered = kind !== 'all' || country !== 'all' || genre !== 'all' || ch !== 'all' || !!q.trim()
   const clearAll = () => { setKind('all'); setCountry('all'); setGenre('all'); setCh('all'); setQ('') }
@@ -190,8 +210,9 @@ export default function App({ tv }: { tv: boolean }) {
             <button className={chip(ch !== 'all') + ' max-w-[60vw]'} onClick={() => setPicker('ch')}>
               <span className="truncate">📺 {ch === 'all' ? 'Kênh' : chName[ch] ?? 'Kênh'}</span><span className="text-xs opacity-70">▾</span>
             </button>
+            {sep}
+            <button className={chip(grouped)} onClick={() => setGrp(grouped ? '0' : '1')} title="Gom các video cùng một phim thành một thẻ">📚 Gom theo phim</button>
             {tab === 'new' && <>
-              {sep}
               <label className="relative inline-flex shrink-0" title="Sắp xếp">
                 <select value={sort} onChange={e => setSort(e.target.value)} aria-label="Sắp xếp"
                   className={chip(sort !== 'new') + ' appearance-none pr-7 cursor-pointer outline-none [&_option]:bg-white [&_option]:text-black'}>
@@ -208,7 +229,7 @@ export default function App({ tv }: { tv: boolean }) {
       <main className="max-w-7xl mx-auto px-4 pt-4">
         {data && filtered && (
           <div className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm">
-            <span className="text-zinc-300"><b className="text-gold-soft tabular-nums">{list.length}</b> phim</span>
+            <span className="text-zinc-300"><b className="text-gold-soft tabular-nums">{items.length}</b> phim{grouped && items.length !== list.length && <span className="text-zinc-500"> · {list.length} video</span>}</span>
             {tags.map(t => <span key={t} className="px-2 py-0.5 rounded-md bg-white/5 text-zinc-400 text-xs truncate max-w-[70vw]">{t}</span>)}
             <button onClick={clearAll} className="ml-auto px-3 py-1 rounded-lg text-gold-soft hover:bg-white/10">✕ Xoá lọc</button>
           </div>
@@ -223,33 +244,9 @@ export default function App({ tv }: { tv: boolean }) {
           </div>
         )}
         <div className={`grid gap-x-4 gap-y-6 ${tv ? 'grid-cols-4' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'}`}>
-          {list.slice(0, limit).map(v => {
-            const p = st.prog[v.id]
-            return (
-              <article key={v.id} className="group">
-                <button onClick={() => open(v)} className="block w-full text-left rounded-xl">
-                  <div className="relative aspect-video rounded-xl overflow-hidden bg-zinc-800">
-                    <img src={`https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`} alt="" loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition" />
-                    {v.eps && <span className="absolute top-2 left-2 text-[11px] font-semibold bg-black/75 rounded px-1.5 py-0.5">{v.eps}</span>}
-                    {v.kind === 'ai' && <span className="absolute bottom-2 left-2 text-[11px] font-semibold bg-violet-600/90 rounded px-1.5 py-0.5">🤖 AI</span>}
-                    {st.watched[v.id] && <span className="absolute top-2 right-2 text-[11px] font-semibold bg-emerald-600 rounded px-1.5 py-0.5">✓ Đã xem</span>}
-                    {p && !st.watched[v.id] && p.d > 0 && (
-                      <div className="absolute bottom-0 inset-x-0 h-1 bg-white/20"><div className="h-full bg-gold" style={{ width: `${Math.min(100, (p.t / p.d) * 100)}%` }} /></div>
-                    )}
-                  </div>
-                  <h3 className="mt-2 text-[15px] font-medium leading-snug line-clamp-2">{v.name}</h3>
-                </button>
-                <div className="mt-1 flex items-center justify-between gap-2 text-xs text-zinc-400">
-                  <span className="truncate">{chName[v.ch]} · {ago(v.pub)}</span>
-                  <button onClick={() => toggle('saved', v.id)} className="shrink-0 text-base px-1.5 rounded hover:bg-white/10" title="Xem sau">
-                    {st.saved[v.id] ? <span className="text-amber-400">★</span> : '☆'}
-                  </button>
-                </div>
-              </article>
-            )
-          })}
+          {items.slice(0, limit).map(g => <FilmCard key={g.key} g={g} st={st} chName={chName} onPlay={open} onParts={setSheet} />)}
         </div>
-        {list.length > limit && (
+        {items.length > limit && (
           <div className="text-center mt-8">
             <button onClick={() => setLimit(l => l + 48)} className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20">Xem thêm</button>
           </div>
@@ -257,7 +254,9 @@ export default function App({ tv }: { tv: boolean }) {
         {data && <p className="text-center text-xs text-zinc-600 mt-10">Cập nhật {ago(data.updated)} · Video thuộc về các kênh YouTube tương ứng<br /><span className="text-gold/60">Rạp 0512 · Phòng chiếu riêng của Hêu</span></p>}
       </main>
 
-      {playing && <Player v={playing} chName={chName[playing.ch]} onClose={close} onNext={next} />}
+      {playing && <Player v={playing} chName={chName[playing.ch]} onClose={close} onNext={next}
+        parts={pg && pg.main.length > 1 ? pg.main : undefined} onPick={setPlaying} />}
+      {sheet && <PartsSheet g={sheet} st={st} chName={chName} onPlay={playFromSheet} onClose={() => setSheet(null)} />}
       {showSync && <SyncDialog onClose={() => setShowSync(false)} />}
       {picker === 'ch' && <Picker title="Chọn kênh" value={ch} onChange={setCh} onClose={() => setPicker('')} sortByCount
         all={{ id: 'all', label: 'Mọi kênh', icon: '📺', count: cnt.chAll }} items={chItems} />}

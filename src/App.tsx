@@ -7,14 +7,14 @@ import { FilmCard, FollowRow, PartsSheet, ago, type Follow } from './FilmCard'
 import { buildGroups, fresh, single, target, type Group } from './groups'
 import { login, logout, toggle, useAuth, useStore, warmUp } from './store'
 
-export type Video = { id: string; title: string; name: string; eps?: string; ch: string; pub: string; country: 'han' | 'trung' | 'khac'; kind?: 'nguoi' | 'ai' }
+export type Video = { id: string; title: string; name: string; eps?: string; ch: string; pub: string; country: 'han' | 'trung' | 'nhat' | 'khac'; kind?: 'nguoi' | 'ai' }
 type Row = Video & { k: 'nguoi' | 'ai'; s: string; g: string[] }
 type Data = { updated: string; channels: { id: string; name: string; country?: string; type?: string }[]; videos: Video[] }
 type Tab = 'new' | 'cont' | 'saved' | 'watched'
 
 const KINDS = [['nguoi', '🎬', 'Người đóng'], ['ai', '🤖', 'Phim AI']] as const
-const COUNTRIES = [['han', '🇰🇷', 'Hàn'], ['trung', '🇨🇳', 'Trung'], ['khac', '🌏', 'Khác']] as const
-const FLAG: Record<string, string> = { han: '🇰🇷', trung: '🇨🇳', khac: '🌏' }
+const COUNTRIES = [['han', '🇰🇷', 'Hàn'], ['trung', '🇨🇳', 'Trung'], ['nhat', '🇯🇵', 'Nhật'], ['khac', '🌏', 'Khác']] as const
+const FLAG: Record<string, string> = { han: '🇰🇷', trung: '🇨🇳', nhat: '🇯🇵', khac: '🌏' }
 const SORTS = [['new', '↓ Mới nhất'], ['old', '↑ Cũ nhất'], ['channel', '📺 Theo kênh'], ['random', '🎲 Ngẫu nhiên']] as const
 const TABS: [Tab, string][] = [['new', 'Trang chủ'], ['cont', 'Xem tiếp'], ['saved', 'Xem sau'], ['watched', 'Đã xem']]
 // Xáo trộn cố định theo "seed" để danh sách không nhảy lung tung mỗi lần vẽ lại

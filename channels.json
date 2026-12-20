@@ -1,19 +1,135 @@
 [
-  {"id": "UCI3t1pkALXSXW1sSqP_ycBQ", "name": "Mèo Review Phim", "url": "https://www.youtube.com/@meoreviewphimhay", "country": "han", "type": "nguoi"},
-  {"id": "UCAJ9i1NhhlnosAGu7QcBEtw", "name": "Phê Phim", "url": "https://www.youtube.com/@PhêPhim", "country": "khac", "type": "nguoi"},
-  {"id": "UC475tLo6Mop8IYXgvdnJy8w", "name": "Phim Ngôn Tình Tv", "url": "https://www.youtube.com/@Reviewphim19", "country": "trung", "type": "ai"},
-  {"id": "UCIkUzV5bIaWAKH-uhL7LLNw", "name": "Chạn Vương Review", "url": "https://www.youtube.com/channel/UCIkUzV5bIaWAKH-uhL7LLNw", "country": "han", "type": "nguoi"},
-  {"id": "UCZRIsekcc1PgkLU_wdAi1mQ", "name": "Cúc kick review", "url": "https://www.youtube.com/@Cúckickreview", "country": "han", "type": "nguoi"},
-  {"id": "UC2mEy-5Zis1vu-vLb4V9szA", "name": "Tiểu Ái Review", "url": "https://www.youtube.com/channel/UC2mEy-5Zis1vu-vLb4V9szA", "country": "trung", "type": "nguoi"},
-  {"id": "UCS5kKwC1p0hbTgZnoq2oxyA", "name": "Tôi Review Phim", "url": "https://www.youtube.com/channel/UCS5kKwC1p0hbTgZnoq2oxyA", "country": "trung", "type": "ai"},
-  {"id": "UCDp3aACRDDd_iOggZbPduVw", "name": "Tiên Linh Review Phim", "url": "https://www.youtube.com/@TiênLinhReviewPhim", "country": "trung", "type": "ai"},
-  {"id": "UCEluJPWW95Kt6aQgs7VKo7Q", "name": "Thái Tử Review Phim Cổ Trang", "url": "https://www.youtube.com/channel/UCEluJPWW95Kt6aQgs7VKo7Q", "country": "trung", "type": "ai"},
-  {"id": "UC6oscpFzFhpzkaeD2YiyNkA", "name": "Động Phim Trung", "url": "https://www.youtube.com/@dongphimtrung", "country": "trung", "type": "nguoi"},
-  {"id": "UCzSks1t5uDkdxrAeVaucHXw", "name": "Thiếu Nữ Review", "url": "https://www.youtube.com/@thieunureview6262", "country": "trung", "type": "nguoi"},
-  {"id": "UC7ZF-mrUnqoUTyOecap-nLg", "name": "Ộp Review", "url": "https://www.youtube.com/@ỘpReview24", "country": "khac", "type": "nguoi"},
-  {"id": "UCGpglynX07dKDvIJV9aTulQ", "name": "The Haunted Car", "url": "https://www.youtube.com/@3amreviewphim", "country": "khac", "type": "nguoi"},
-  {"id": "UCZuEqBjO2u7d0_KrNAV2Zmw", "name": "Beepee Review", "url": "https://www.youtube.com/@Beepee_Review", "country": "khac", "type": "nguoi"},
-  {"id": "UCXVkIAoZH6enQcu7nHmyctw", "name": "QUEEN MOVIES", "url": "https://www.youtube.com/@QUEENMOVIES8888", "country": "khac", "type": "nguoi"},
-  {"id": "UCFcCQckFT4tLOyJx-skaHFQ", "name": "Rổ Phim Review", "url": "https://www.youtube.com/@Rophim66", "country": "trung", "type": "ai"},
-  {"id": "UCu_k-0dtVmkOyRSpDTwNXUQ", "name": "Gõ Cửa Review Phim", "url": "https://www.youtube.com/@GoCuaReviewPhim", "country": "khac", "type": "nguoi"}
+  {
+    "id": "UCI3t1pkALXSXW1sSqP_ycBQ",
+    "name": "Mèo Review Phim",
+    "url": "https://www.youtube.com/@meoreviewphimhay",
+    "country": "han",
+    "type": "nguoi"
+  },
+  {
+    "id": "UCAJ9i1NhhlnosAGu7QcBEtw",
+    "name": "Phê Phim",
+    "url": "https://www.youtube.com/@PhêPhim",
+    "country": "khac",
+    "type": "nguoi"
+  },
+  {
+    "id": "UC475tLo6Mop8IYXgvdnJy8w",
+    "name": "Phim Ngôn Tình Tv",
+    "url": "https://www.youtube.com/@Reviewphim19",
+    "country": "trung",
+    "type": "ai"
+  },
+  {
+    "id": "UCIkUzV5bIaWAKH-uhL7LLNw",
+    "name": "Chạn Vương Review",
+    "url": "https://www.youtube.com/channel/UCIkUzV5bIaWAKH-uhL7LLNw",
+    "country": "han",
+    "type": "nguoi"
+  },
+  {
+    "id": "UCZRIsekcc1PgkLU_wdAi1mQ",
+    "name": "Cúc kick review",
+    "url": "https://www.youtube.com/@Cúckickreview",
+    "country": "han",
+    "type": "nguoi"
+  },
+  {
+    "id": "UC2mEy-5Zis1vu-vLb4V9szA",
+    "name": "Tiểu Ái Review",
+    "url": "https://www.youtube.com/channel/UC2mEy-5Zis1vu-vLb4V9szA",
+    "country": "trung",
+    "type": "nguoi"
+  },
+  {
+    "id": "UCS5kKwC1p0hbTgZnoq2oxyA",
+    "name": "Tôi Review Phim",
+    "url": "https://www.youtube.com/channel/UCS5kKwC1p0hbTgZnoq2oxyA",
+    "country": "trung",
+    "type": "ai"
+  },
+  {
+    "id": "UCDp3aACRDDd_iOggZbPduVw",
+    "name": "Tiên Linh Review Phim",
+    "url": "https://www.youtube.com/@TiênLinhReviewPhim",
+    "country": "trung",
+    "type": "ai"
+  },
+  {
+    "id": "UCEluJPWW95Kt6aQgs7VKo7Q",
+    "name": "Thái Tử Review Phim Cổ Trang",
+    "url": "https://www.youtube.com/channel/UCEluJPWW95Kt6aQgs7VKo7Q",
+    "country": "trung",
+    "type": "ai"
+  },
+  {
+    "id": "UC6oscpFzFhpzkaeD2YiyNkA",
+    "name": "Động Phim Trung",
+    "url": "https://www.youtube.com/@dongphimtrung",
+    "country": "trung",
+    "type": "nguoi"
+  },
+  {
+    "id": "UCzSks1t5uDkdxrAeVaucHXw",
+    "name": "Thiếu Nữ Review",
+    "url": "https://www.youtube.com/@thieunureview6262",
+    "country": "trung",
+    "type": "nguoi"
+  },
+  {
+    "id": "UC7ZF-mrUnqoUTyOecap-nLg",
+    "name": "Ộp Review",
+    "url": "https://www.youtube.com/@ỘpReview24",
+    "country": "khac",
+    "type": "nguoi"
+  },
+  {
+    "id": "UCGpglynX07dKDvIJV9aTulQ",
+    "name": "The Haunted Car",
+    "url": "https://www.youtube.com/@3amreviewphim",
+    "country": "khac",
+    "type": "nguoi"
+  },
+  {
+    "id": "UCZuEqBjO2u7d0_KrNAV2Zmw",
+    "name": "Beepee Review",
+    "url": "https://www.youtube.com/@Beepee_Review",
+    "country": "khac",
+    "type": "nguoi"
+  },
+  {
+    "id": "UCXVkIAoZH6enQcu7nHmyctw",
+    "name": "QUEEN MOVIES",
+    "url": "https://www.youtube.com/@QUEENMOVIES8888",
+    "country": "khac",
+    "type": "nguoi"
+  },
+  {
+    "id": "UCFcCQckFT4tLOyJx-skaHFQ",
+    "name": "Rổ Phim Review",
+    "url": "https://www.youtube.com/@Rophim66",
+    "country": "trung",
+    "type": "ai"
+  },
+  {
+    "id": "UCu_k-0dtVmkOyRSpDTwNXUQ",
+    "name": "Gõ Cửa Review Phim",
+    "url": "https://www.youtube.com/@GoCuaReviewPhim",
+    "country": "khac",
+    "type": "nguoi"
+  },
+  {
+    "id": "UCft5OLsmTue9ZnKfGjS8cmQ",
+    "name": "Lane Review",
+    "url": "https://www.youtube.com/@LaneReview-tv",
+    "country": "nhat",
+    "type": "nguoi"
+  },
+  {
+    "id": "UC1RY13ooWiw2xqOqnN9u-bg",
+    "name": "LanOct Review",
+    "url": "https://www.youtube.com/@LanOctReview",
+    "country": "khac",
+    "type": "nguoi"
+  }
 ]

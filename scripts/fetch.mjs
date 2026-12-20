@@ -6,7 +6,7 @@ const CH = JSON.parse(await fs.readFile(new URL('../channels.json', import.meta.
 const OUT = new URL('../public/data/videos.json', import.meta.url)
 const MAX = 1500
 
-let old = { videos: [] }
+let old = { videos: [], sync: {} }
 try { old = JSON.parse(await fs.readFile(OUT, 'utf8')) } catch {}
 const byId = new Map(old.videos.map(v => [v.id, v]))
 
@@ -18,7 +18,7 @@ const pick = (x, re) => (x.match(re) || [])[1]
 function clean(title) {
   // Anime: "Tên Anime - Mùa 2 - Tập 08 [Việt sub]" → name "Tên Anime - Mùa 2", eps "Tập 08"
   const t0 = title.replace(/\s*[\[【(](việt ?sub|vietsub|lồng tiếng|thuyết minh)[\]】)]\s*/gi, ' ').trim()
-  const ep = t0.match(/^(.+?)\s+[-–]\s+tập\s*(\d+)\s*$/i)
+  const ep = t0.match(/^(.+?)\s+[-–]\s+tập\s*(\d+|ova|sp|đặc biệt)\s*$/i)
   if (ep) return { name: ep[1].replace(/\s+[-–]\s+/g, ' - ').trim(), eps: `Tập ${ep[2]}` }
   const full = t0.match(/^\[\s*anime trọn bộ\s*\]\s*(.+)$/i)
   if (full) return { name: full[1].trim(), eps: 'Trọn bộ' }
@@ -88,11 +88,31 @@ async function fromRss(id) {
 const UNIT = { giay: 1e3, phut: 6e4, gio: 36e5, ngay: 864e5, tuan: 6048e5, thang: 2592e6, nam: 31536e6 }
 const fromAgo = t => { const m = norm(t || '').match(/(\d+)\s+(giay|phut|gio|ngay|tuan|thang|nam)\s+truoc/); return new Date(Date.now() - (m ? +m[1] * UNIT[m[2]] : 0)).toISOString() }
 
-async function fromPage(id) {
-  const r = await fetch(`https://www.youtube.com/channel/${id}/videos?hl=vi&gl=VN`, { headers: { 'user-agent': UA, 'accept-language': 'vi-VN,vi;q=0.9' } })
+const page = async url => {
+  const r = await fetch(url, { headers: { 'user-agent': UA, 'accept-language': 'vi-VN,vi;q=0.9', cookie: 'SOCS=CAI; CONSENT=YES+' } })
   const html = await r.text()
   const m = html.match(/var ytInitialData = (\{.*?\});<\/script>/s)
-  if (!r.ok || !m) throw new Error(`trang kênh HTTP ${r.status}`)
+  if (!r.ok || !m) throw new Error(`HTTP ${r.status}`)
+  return JSON.parse(m[1])
+}
+const fromPage = id => videoItems(`https://www.youtube.com/channel/${id}/videos?hl=vi&gl=VN`, 30)
+
+// Danh sách phát mới cập nhật nhất của kênh (vd mỗi bộ anime đang chiếu là 1 playlist)
+async function playlistsOf(id, n) {
+  const out = []
+  const walk = o => {
+    if (!o || typeof o !== 'object') return
+    const l = o.lockupViewModel
+    if (l?.contentType === 'LOCKUP_CONTENT_TYPE_PLAYLIST') return void out.push({ id: l.contentId, title: l.metadata?.lockupMetadataViewModel?.title?.content ?? '' })
+    if (o.gridPlaylistRenderer) return void out.push({ id: o.gridPlaylistRenderer.playlistId, title: o.gridPlaylistRenderer.title?.simpleText ?? '' })
+    for (const k in o) walk(o[k])
+  }
+  walk(await page(`https://www.youtube.com/channel/${id}/playlists?hl=vi&gl=VN`))
+  return out.slice(0, n)
+}
+
+async function videoItems(url, max) {
+  const data = await page(url)
   const items = []
   const walk = o => {
     if (!o || typeof o !== 'object') return
@@ -111,11 +131,12 @@ async function fromPage(id) {
     }
     for (const k in o) walk(o[k])
   }
-  walk(JSON.parse(m[1]))
-  if (!items.length) throw new Error('trang kênh không có video')
-  return items.slice(0, 30)
+  walk(data)
+  if (!items.length) throw new Error('trang không có video')
+  return items.slice(0, max)
 }
 
+const sync = old.sync ?? {} // lần cuối nạp playlist của từng kênh
 const channels = []
 const failed = [], usedPage = []
 let added = 0
@@ -143,6 +164,50 @@ for (const c of CH) {
   }
 }
 
+// Nạp tập cũ từ playlist (kênh có "playlists": N trong channels.json), tối đa 1 lần / 20 giờ mỗi kênh
+let fromPl = 0
+for (const c of CH.filter(c => c.playlists)) {
+  if (Date.now() - Date.parse(sync[c.id] ?? 0) < 20 * 36e5) continue
+  const skip = c.skip ? new RegExp(c.skip, 'i') : null
+  try {
+    for (const pl of await playlistsOf(c.id, c.playlists)) {
+      await sleep(1500)
+      try {
+        for (const it of await videoItems(`https://www.youtube.com/playlist?list=${pl.id}&hl=vi&gl=VN`, 80)) {
+          if (byId.has(it.id) || skip?.test(it.title)) continue
+          byId.set(it.id, { id: it.id, title: it.title, ...clean(it.title), ch: c.id, pub: it.pub, country: country(it.title, c.country), kind: c.type || 'nguoi' })
+          fromPl++
+        }
+      } catch (e) { console.log(`::warning::Playlist ${pl.title}: ${e.message}`) }
+    }
+    // Bộ còn thiếu tập (playlist không có / không nằm trong N playlist mới nhất) → tìm theo tên trên YouTube
+    const eps = {}
+    for (const v of byId.values()) { const n = v.ch === c.id && +(v.eps?.match(/^Tập (\d+)$/)?.[1] ?? 0); if (n) (eps[v.name] ??= new Set()).add(n) }
+    const gaps = Object.entries(eps).filter(([, s]) => s.size < Math.max(...s)).slice(0, 8)
+    for (const [name] of gaps) {
+      await sleep(1500)
+      try {
+        const found = []
+        const walk = o => {
+          if (!o || typeof o !== 'object') return
+          const v = o.videoRenderer
+          if (v?.videoId) return void (v.ownerText?.runs?.[0]?.navigationEndpoint?.browseEndpoint?.browseId === c.id && found.push({ id: v.videoId, title: v.title?.runs?.map(x => x.text).join('') ?? '', pub: fromAgo(v.publishedTimeText?.simpleText) }))
+          for (const k in o) walk(o[k])
+        }
+        walk(await page(`https://www.youtube.com/results?search_query=${encodeURIComponent(name + ' Tập')}&hl=vi&gl=VN`))
+        for (const it of found) {
+          const cl = clean(it.title)
+          if (byId.has(it.id) || skip?.test(it.title) || cl.name !== name || !/^Tập \d+$/.test(cl.eps ?? '')) continue
+          byId.set(it.id, { id: it.id, title: it.title, ...cl, ch: c.id, pub: it.pub, country: country(it.title, c.country), kind: c.type || 'nguoi' })
+          fromPl++
+        }
+      } catch (e) { console.log(`::warning::Tìm tập cũ ${name}: ${e.message}`) }
+    }
+    sync[c.id] = new Date().toISOString()
+  } catch (e) { console.log(`::warning::Không đọc được playlist kênh ${c.name}: ${e.message}`) }
+}
+if (fromPl) console.log(`+${fromPl} video từ playlist`)
+
 // Sửa tiêu đề bị YouTube dịch sang tiếng Anh (do bản cũ đọc trang kênh bằng tiếng Anh): lấy tiêu đề gốc qua oEmbed
 const VI = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i
 let fixed = 0
@@ -156,12 +221,16 @@ for (const v of [...byId.values()].filter(v => !VI.test(v.title) && !v.ok).slice
 }
 if (fixed) console.log(`Sửa ${fixed} tiêu đề bị dịch sang tiếng Anh`)
 
+// Dọn video khớp quy tắc "skip" của kênh (khi quy tắc được bổ sung sau)
+const skipOf = Object.fromEntries(CH.filter(c => c.skip).map(c => [c.id, new RegExp(c.skip, 'i')]))
+for (const [id, v] of byId) if (skipOf[v.ch]?.test(v.title)) byId.delete(id)
+
 // Áp lại nhãn quốc gia cho mọi video (kể cả video cũ) theo channels.json hiện tại
 const defCountry = Object.fromEntries(CH.map(c => [c.id, c.country]))
 for (const v of byId.values()) { Object.assign(v, clean(v.title)); if (defCountry[v.ch]) v.country = country(v.title, defCountry[v.ch]) }
 
 const videos = [...byId.values()].sort((a, b) => b.pub.localeCompare(a.pub)).slice(0, MAX)
-await fs.writeFile(OUT, JSON.stringify({ updated: new Date().toISOString(), channels, videos }))
+await fs.writeFile(OUT, JSON.stringify({ updated: new Date().toISOString(), channels, videos, sync }))
 console.log(`+${added} video mới, tổng ${videos.length}`
   + (usedPage.length ? ` · ${usedPage.length} kênh lấy từ trang kênh (RSS lỗi): ${usedPage.join(', ')}` : '')
   + (failed.length ? ` · lỗi ${failed.length} kênh: ${failed.join(', ')}` : ' · đủ tất cả kênh'))

@@ -56,8 +56,8 @@ function build(key: string, vs: Video[]): Group {
     if (u) { IMPLICIT.set(u.id, 1); sp.set(u.id, { part: 1 }) }
   }
   // Bản cộng dồn bị thay thế: bắt đầu từ tập 1 và cùng kênh đã có bản Full hoặc bản nhiều tập hơn
-  // Phần lẻ (P1, P2…) cũng thành bản cũ khi cùng kênh đã có bản Full
-  const isOld = (v: Video) => (s(v).from === 1 && !!s(v).to &&
+  // "Tập 1" lẻ chỉ là bản cũ khi kênh làm kiểu cộng dồn (có bản Tập 1-x). Phần lẻ (P1, P2…) thành bản cũ khi cùng kênh đã có bản Full
+  const isOld = (v: Video) => (s(v).from === 1 && !!s(v).to && (s(v).to! > 1 || vs.some(w => w !== v && w.ch === v.ch && s(w).from === 1 && (s(w).to ?? 0) > 1)) &&
     vs.some(w => w !== v && w.ch === v.ch && ((s(w).full && (s(w).to ?? 99) >= s(v).to!) || (s(w).from === 1 && (s(w).to ?? 0) > s(v).to!)))) ||
     (s(v).part != null && vs.some(w => w.ch === v.ch && s(w).full && s(w).from == null))
   const old = vs.filter(isOld).sort((a, b) => (s(b).to ?? s(b).part ?? 0) - (s(a).to ?? s(a).part ?? 0))

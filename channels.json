@@ -138,6 +138,7 @@
     "url": "https://www.youtube.com/@MuseVi%E1%BB%87tNam",
     "country": "nhat",
     "type": "hoathinh",
-    "skip": "khoảnh khắc nổi bật|#shorts|trailer|\\bPV\\b"
+    "skip": "khoảnh khắc nổi bật|#shorts|trailer|teaser|preview|\\bPV\\b",
+    "playlists": 15
   }
 ]

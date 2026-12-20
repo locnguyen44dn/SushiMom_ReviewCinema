@@ -10,8 +10,17 @@ type Tab = 'new' | 'cont' | 'saved' | 'watched'
 
 const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase()
 const COUNTRIES = [['all', 'Tất cả'], ['han', '🇰🇷 Hàn'], ['trung', '🇨🇳 Trung'], ['khac', '🌏 Khác']] as const
+const SORTS = [['new', '↓ Mới nhất'], ['old', '↑ Cũ nhất'], ['channel', '📺 Theo kênh'], ['random', '🎲 Ngẫu nhiên']] as const
+// Xáo trộn cố định theo "seed" để danh sách không nhảy lung tung mỗi lần vẽ lại
+function shuffle<T>(arr: T[], seed: number) {
+  const a = arr.slice()
+  let x = seed * 2654435761 >>> 0
+  const rnd = () => { x = (x + 0x6D2B79F5) >>> 0; let t = Math.imul(x ^ x >>> 15, 1 | x); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296 }
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] }
+  return a
+}
 const KINDS = [['all', 'Tất cả'], ['nguoi', '🎬 Người đóng'], ['ai', '🤖 Phim AI']] as const
-const TABS: [Tab, string][] = [['new', 'Mới nhất'], ['cont', 'Xem tiếp'], ['saved', 'Xem sau'], ['watched', 'Đã xem']]
+const TABS: [Tab, string][] = [['new', 'Trang chủ'], ['cont', 'Xem tiếp'], ['saved', 'Xem sau'], ['watched', 'Đã xem']]
 
 function ago(iso: string) {
   const m = (Date.now() - Date.parse(iso)) / 60000
@@ -33,6 +42,9 @@ export default function App({ tv }: { tv: boolean }) {
   const [playing, setPlaying] = useState<Video | null>(null)
   const [showSync, setShowSync] = useState(false)
   const [showCh, setShowCh] = useState(false)
+  const [sort, setSortState] = useState(() => localStorage.getItem('pce-sort') || 'new')
+  const setSort = (v: string) => { setSortState(v); localStorage.setItem('pce-sort', v) }
+  const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1e9))
   const [limit, setLimit] = useState(48)
   const st = useStore()
   const auth = useAuth()
@@ -65,10 +77,15 @@ export default function App({ tv }: { tv: boolean }) {
     if (ch !== 'all') vs = vs.filter(v => v.ch === ch)
     const nq = norm(q.trim())
     if (nq) vs = vs.filter(v => norm(v.title).includes(nq))
+    if (tab === 'new') {
+      if (sort === 'old') vs = vs.slice().reverse()
+      else if (sort === 'channel') vs = vs.slice().sort((a, b) => (chName[a.ch] ?? '').localeCompare(chName[b.ch] ?? '', 'vi') || b.pub.localeCompare(a.pub))
+      else if (sort === 'random') vs = shuffle(vs, seed)
+    }
     return vs
-  }, [data, tab, kind, country, ch, q, st])
+  }, [data, tab, kind, country, ch, q, st, sort, seed, chName])
 
-  useEffect(() => setLimit(48), [tab, kind, country, ch, q])
+  useEffect(() => setLimit(48), [tab, kind, country, ch, q, sort, seed])
 
   const cont = useMemo(() => {
     if (!data) return null
@@ -112,6 +129,17 @@ export default function App({ tv }: { tv: boolean }) {
               <span className="truncate">📺 {ch === 'all' ? 'Mọi kênh' : chName[ch] ?? 'Kênh'}</span><span className="text-xs opacity-70">▾</span>
             </button>
             {ch !== 'all' && <button className={chip(false) + ' px-2.5'} onClick={() => setCh('all')} title="Bỏ lọc kênh">✕</button>}
+            {tab === 'new' && <>
+              <span className="w-px bg-white/10 mx-1 shrink-0" />
+              <label className="relative inline-flex shrink-0" title="Sắp xếp">
+                <select value={sort} onChange={e => setSort(e.target.value)} aria-label="Sắp xếp"
+                  className={chip(sort !== 'new') + ' appearance-none pr-7 cursor-pointer outline-none [&_option]:bg-white [&_option]:text-black'}>
+                  {SORTS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+                </select>
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs opacity-70">▾</span>
+              </label>
+              {sort === 'random' && <button className={chip(false) + ' px-2.5'} onClick={() => setSeed(s => s + 1)} title="Xáo lại">🔀</button>}
+            </>}
           </div>
         </div>
       </header>

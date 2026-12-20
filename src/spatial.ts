@@ -8,7 +8,7 @@ export function enableSpatialNav() {
     const a = document.activeElement as HTMLElement | null
     if (a?.tagName === 'INPUT' && d[0] !== 0) return
     const scope = document.querySelector('[data-modal]') ?? document
-    const els = [...scope.querySelectorAll<HTMLElement>('button, a[href], input')].filter(el => el.offsetParent !== null)
+    const els = [...scope.querySelectorAll<HTMLElement>('button, a[href], input, select')].filter(el => el.offsetParent !== null)
     if (!a || !els.includes(a)) { els[0]?.focus(); e.preventDefault(); return }
     const r = a.getBoundingClientRect(), cx = r.x + r.width / 2, cy = r.y + r.height / 2
     let best: HTMLElement | null = null, bs = Infinity

@@ -1,9 +1,31 @@
 {
-  "name": "Phim Của Em", "short_name": "Phim Của Em", "start_url": "./", "scope": "./", "display": "standalone",
-  "background_color": "#0b0b12", "theme_color": "#0b0b12", "lang": "vi",
+  "name": "Rạp 0512",
+  "short_name": "Rạp 0512",
+  "description": "Phòng chiếu riêng của Hêu",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#050c08",
+  "theme_color": "#050c08",
+  "lang": "vi",
   "icons": [
-    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

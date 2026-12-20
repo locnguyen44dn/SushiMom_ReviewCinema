@@ -35,7 +35,9 @@ export default function App({ tv }: { tv: boolean }) {
   const auth = useAuth()
 
   useEffect(() => {
-    fetch('./data/videos.json', { cache: 'no-cache' }).then(r => r.json()).then(setData).catch(() => setError(true))
+    const t0 = Date.now()
+    const hideSplash = () => setTimeout(() => document.getElementById('splash')?.classList.add('hide'), Math.max(0, 1100 - (Date.now() - t0)))
+    fetch('./data/videos.json', { cache: 'no-cache' }).then(r => r.json()).then(setData).catch(() => setError(true)).finally(hideSplash)
   }, [])
 
   // Nút Back của điện thoại / remote TV đóng player
@@ -68,14 +70,14 @@ export default function App({ tv }: { tv: boolean }) {
   const idx = playing ? list.findIndex(v => v.id === playing.id) : -1
   const next = idx >= 0 && idx < list.length - 1 ? () => setPlaying(list[idx + 1]) : undefined
 
-  const chip = (on: boolean) => `px-3.5 py-1.5 rounded-full text-sm whitespace-nowrap border transition ${on ? 'bg-rose-600 border-rose-600 text-white' : 'border-white/15 text-zinc-300 hover:bg-white/10'}`
+  const chip = (on: boolean) => `px-3.5 py-1.5 rounded-full text-sm whitespace-nowrap border transition ${on ? 'gold-bg border-gold font-semibold' : 'border-white/15 text-zinc-300 hover:bg-white/10'}`
 
   return (
     <div className="min-h-screen pb-16">
-      <header className="sticky top-0 z-20 bg-[#0b0b12]/90 backdrop-blur border-b border-white/5">
+      <header className="sticky top-0 z-20 bg-night/90 backdrop-blur border-b border-gold/15">
         <div className="max-w-7xl mx-auto px-4 pt-3 pb-2 space-y-3">
           <div className="flex items-center gap-3">
-            <h1 className="text-xl font-bold whitespace-nowrap"><span className="text-rose-500">▶</span> Phim Của Em</h1>
+            <h1 className="flex items-center gap-2.5 shrink-0" title="Rạp 0512 · Phòng chiếu riêng của Hêu"><img src="./icon-192.png" alt="" className="w-9 h-9 rounded-[10px] shadow-lg shadow-black/40" /><span className="wm text-[28px]"><span className="rap gold-text">RẠP</span><span className="num gold-text">0512</span></span></h1>
             <input value={q} onChange={e => setQ(e.target.value)} placeholder="Tìm phim… (gõ không dấu cũng được)"
               className="flex-1 min-w-0 bg-white/10 rounded-xl px-3 py-2 text-sm outline-none focus:bg-white/15" />
             <button onClick={() => setShowSync(true)} className="p-2 rounded-xl hover:bg-white/10" title="Đăng nhập để đồng bộ">
@@ -85,13 +87,13 @@ export default function App({ tv }: { tv: boolean }) {
           <nav className="flex gap-1 overflow-x-auto no-scrollbar">
             {TABS.map(([k, label]) => (
               <button key={k} onClick={() => setTab(k)}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium ${tab === k ? 'bg-white text-black' : 'text-zinc-300 hover:bg-white/10'}`}>{label}</button>
+                className={`px-3 py-1.5 rounded-lg text-sm font-medium ${tab === k ? 'bg-velvet text-gold-soft ring-1 ring-gold/40' : 'text-zinc-300 hover:bg-white/10'}`}>{label}</button>
             ))}
           </nav>
           <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-white/5 max-w-md">
             {KINDS.map(([k, label]) => (
               <button key={k} onClick={() => setKind(k)}
-                className={`py-1.5 rounded-lg text-sm font-medium whitespace-nowrap ${kind === k ? 'bg-rose-600 text-white' : 'text-zinc-300 hover:bg-white/10'}`}>{label}</button>
+                className={`py-1.5 rounded-lg text-sm font-medium whitespace-nowrap ${kind === k ? 'gold-bg font-semibold' : 'text-zinc-300 hover:bg-white/10'}`}>{label}</button>
             ))}
           </div>
           <div className="flex gap-2 overflow-x-auto no-scrollbar">
@@ -123,7 +125,7 @@ export default function App({ tv }: { tv: boolean }) {
                     {v.kind === 'ai' && <span className="absolute bottom-2 left-2 text-[11px] font-semibold bg-violet-600/90 rounded px-1.5 py-0.5">🤖 AI</span>}
                     {st.watched[v.id] && <span className="absolute top-2 right-2 text-[11px] font-semibold bg-emerald-600 rounded px-1.5 py-0.5">✓ Đã xem</span>}
                     {p && !st.watched[v.id] && p.d > 0 && (
-                      <div className="absolute bottom-0 inset-x-0 h-1 bg-white/20"><div className="h-full bg-rose-500" style={{ width: `${Math.min(100, (p.t / p.d) * 100)}%` }} /></div>
+                      <div className="absolute bottom-0 inset-x-0 h-1 bg-white/20"><div className="h-full bg-gold" style={{ width: `${Math.min(100, (p.t / p.d) * 100)}%` }} /></div>
                     )}
                   </div>
                   <h3 className="mt-2 text-[15px] font-medium leading-snug line-clamp-2">{v.name}</h3>
@@ -143,7 +145,7 @@ export default function App({ tv }: { tv: boolean }) {
             <button onClick={() => setLimit(l => l + 48)} className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20">Xem thêm</button>
           </div>
         )}
-        {data && <p className="text-center text-xs text-zinc-600 mt-10">Cập nhật {ago(data.updated)} · Video thuộc về các kênh YouTube tương ứng</p>}
+        {data && <p className="text-center text-xs text-zinc-600 mt-10">Cập nhật {ago(data.updated)} · Video thuộc về các kênh YouTube tương ứng<br /><span className="text-gold/60">Rạp 0512 · Phòng chiếu riêng của Hêu</span></p>}
       </main>
 
       {playing && <Player v={playing} chName={chName[playing.ch]} onClose={close} onNext={next} />}
@@ -169,7 +171,7 @@ function SyncDialog({ onClose }: { onClose: () => void }) {
   }
   return (
     <div data-modal className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" onClick={onClose}>
-      <div className="w-full max-w-md bg-zinc-900 rounded-2xl p-5 space-y-4" onClick={e => e.stopPropagation()}>
+      <div className="w-full max-w-md bg-[#0c1a12] border border-gold/20 rounded-2xl p-5 space-y-4" onClick={e => e.stopPropagation()}>
         <h2 className="text-lg font-semibold">Đồng bộ điện thoại · TV · Mac</h2>
         {auth.status === 'ok' || auth.status === 'denied' ? (
           <>
@@ -185,7 +187,7 @@ function SyncDialog({ onClose }: { onClose: () => void }) {
             <input className={inp} type="email" autoComplete="username" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} required />
             <input className={inp} type="password" autoComplete="current-password" placeholder="Mật khẩu" value={pw} onChange={e => setPw(e.target.value)} required />
             {msg && <p className="text-sm text-rose-400">{msg}</p>}
-            <button className={btn + ' bg-rose-600 w-full'} disabled={busy}>{busy ? 'Đang đăng nhập…' : 'Đăng nhập'}</button>
+            <button className={btn + ' gold-bg w-full'} disabled={busy}>{busy ? 'Đang đăng nhập…' : 'Đăng nhập'}</button>
           </form>
         )}
         <button className={btn + ' bg-white/10 w-full'} onClick={onClose}>Đóng</button>

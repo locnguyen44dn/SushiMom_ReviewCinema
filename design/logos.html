@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logo đề xuất cho app của Hêu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800;900&family=Dancing+Script:wght@700&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0b0b12; color: #e4e4e7; font-family: 'Be Vietnam Pro', system-ui, sans-serif; padding: 32px 20px 60px; }
+  h1 { text-align: center; font-size: 26px; margin: 0 0 6px; }
+  .sub { text-align: center; color: #a1a1aa; margin: 0 0 32px; font-size: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; max-width: 1640px; margin: 0 auto; }
+  .card { background: #15151f; border: 1px solid #ffffff12; border-radius: 22px; padding: 22px; display: flex; flex-direction: column; gap: 16px; }
+  .card.pick { border-color: #fbbf24; box-shadow: 0 0 0 1px #fbbf24 inset; }
+  .num { font-size: 12px; color: #a1a1aa; letter-spacing: 2px; text-transform: uppercase; }
+  .pick .num::after { content: '  ★ Mình khuyên dùng'; color: #fbbf24; }
+  .icon { width: 220px; height: 220px; border-radius: 50px; overflow: hidden; margin: 4px auto; box-shadow: 0 18px 40px #0008; }
+  .icon svg, .mini svg, .bar svg { width: 100%; height: 100%; display: block; }
+  .name { font-size: 22px; font-weight: 800; text-align: center; margin: 0; }
+  .tag { text-align: center; color: #a1a1aa; font-size: 14px; margin: -10px 0 0; font-style: italic; }
+  .label { font-size: 11px; color: #71717a; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 6px; }
+  .home { border-radius: 16px; padding: 14px 0 10px; display: flex; justify-content: center; gap: 22px;
+          background: linear-gradient(135deg, #3b82f6, #a855f7 60%, #ec4899); }
+  .app { width: 64px; text-align: center; font-size: 11px; color: #fff; text-shadow: 0 1px 2px #0008; }
+  .mini { width: 60px; height: 60px; border-radius: 14px; overflow: hidden; margin: 0 auto 5px; box-shadow: 0 4px 10px #0005; }
+  .ghost { width: 60px; height: 60px; border-radius: 14px; background: #ffffff40; margin: 0 auto 5px; }
+  .bar { display: flex; align-items: center; gap: 10px; background: #0b0b12; border-radius: 14px; padding: 10px 12px; }
+  .bar .b-ico { width: 34px; height: 34px; border-radius: 9px; overflow: hidden; flex: none; }
+  .bar .b-txt { line-height: 1.1; }
+  .bar small { display: block; font-size: 11px; opacity: .7; font-family: 'Be Vietnam Pro'; font-weight: 400; font-style: normal; letter-spacing: 0; }
+  .bar .search { flex: 1; height: 30px; border-radius: 9px; background: #ffffff14; }
+  .why { font-size: 13px; color: #a1a1aa; margin: 0; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <!-- 1. Rạp Nhà Hêu -->
+    <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9f1239"/><stop offset="1" stop-color="#4c0519"/></linearGradient>
+    <mask id="m1"><rect x="66" y="160" width="380" height="200" rx="20" fill="#fff"/><circle cx="66" cy="260" r="30" fill="#000"/><circle cx="446" cy="260" r="30" fill="#000"/></mask>
+    <!-- 3. Hêu Xem Gì -->
+    <clipPath id="c3"><path d="M150 236 L362 236 L334 456 L178 456 Z"/></clipPath>
+    <!-- 4. Hêu Mê Phim -->
+    <radialGradient id="g4" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#5b21b6"/><stop offset="1" stop-color="#1e0b3a"/></radialGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <!-- 5. Rạp 0512 -->
+    <linearGradient id="g5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset=".55" stop-color="#d4a017"/><stop offset="1" stop-color="#a16207"/></linearGradient>
+  </defs>
+
+  <symbol id="l1" viewBox="0 0 512 512">
+    <rect width="512" height="512" fill="url(#g1)"/>
+    <path d="M0 0H512V46C480 70 448 70 416 46S352 22 320 46 256 70 224 46 160 22 128 46 64 70 32 46 0 30 0 46Z" fill="#e11d48" opacity=".55"/>
+    <g transform="rotate(-8 256 260)">
+      <rect x="66" y="160" width="380" height="200" fill="#fbbf24" mask="url(#m1)"/>
+      <rect x="88" y="182" width="336" height="156" rx="10" fill="none" stroke="#b45309" stroke-width="3" opacity=".5"/>
+      <line x1="356" y1="178" x2="356" y2="342" stroke="#92400e" stroke-width="5" stroke-dasharray="11 10"/>
+      <text x="218" y="278" text-anchor="middle" font-family="Be Vietnam Pro" font-weight="900" font-size="96" fill="#7f1d1d">HÊU</text>
+      <text x="218" y="320" text-anchor="middle" font-family="Be Vietnam Pro" font-weight="800" font-size="21" letter-spacing="2" fill="#92400e">HÀNG 05 · GHẾ 12</text>
+      <text x="402" y="274" text-anchor="middle" font-size="42" fill="#7f1d1d">★</text>
+    </g>
+  </symbol>
+
+  <symbol id="l2" viewBox="0 0 512 512">
+    <rect width="512" height="512" fill="#f3e7cc"/>
+    <path d="M118 84H342L402 144V440H118Z" fill="#7c5a36" opacity=".18" transform="translate(10 12)"/>
+    <path d="M106 72H346L406 132V432H106Z" fill="#fffaf0"/>
+    <path d="M346 72V132H406Z" fill="#e5d3ac"/>
+    <rect x="144" y="160" width="224" height="146" rx="10" fill="#3f2a1d"/>
+    <g fill="#fffaf0">
+      <rect x="156" y="168" width="16" height="11" rx="2"/><rect x="186" y="168" width="16" height="11" rx="2"/><rect x="216" y="168" width="16" height="11" rx="2"/><rect x="246" y="168" width="16" height="11" rx="2"/><rect x="276" y="168" width="16" height="11" rx="2"/><rect x="306" y="168" width="16" height="11" rx="2"/><rect x="336" y="168" width="16" height="11" rx="2"/>
+      <rect x="156" y="287" width="16" height="11" rx="2"/><rect x="186" y="287" width="16" height="11" rx="2"/><rect x="216" y="287" width="16" height="11" rx="2"/><rect x="246" y="287" width="16" height="11" rx="2"/><rect x="276" y="287" width="16" height="11" rx="2"/><rect x="306" y="287" width="16" height="11" rx="2"/><rect x="336" y="287" width="16" height="11" rx="2"/>
+    </g>
+    <path d="M238 206V262L286 234Z" fill="#f3c969"/>
+    <g stroke="#cdb68c" stroke-width="7" stroke-linecap="round"><line x1="146" y1="336" x2="366" y2="336"/><line x1="146" y1="360" x2="366" y2="360"/><line x1="146" y1="384" x2="300" y2="384"/></g>
+    <text x="368" y="420" text-anchor="end" font-family="Playfair Display" font-style="italic" font-weight="700" font-size="22" fill="#8b6b45">trang 0512</text>
+  </symbol>
+
+  <symbol id="l3" viewBox="0 0 512 512">
+    <rect width="512" height="512" fill="#ffd9c9"/>
+    <g fill="#fff8e1" stroke="#f2c27b" stroke-width="5">
+      <circle cx="168" cy="230" r="38"/><circle cx="350" cy="232" r="36"/><circle cx="212" cy="196" r="44"/><circle cx="306" cy="200" r="42"/><circle cx="258" cy="180" r="46"/><circle cx="236" cy="232" r="40"/><circle cx="290" cy="236" r="38"/>
+    </g>
+    <g clip-path="url(#c3)">
+      <rect x="140" y="230" width="240" height="240" fill="#fff"/>
+      <g fill="#ef4444"><rect x="140" y="230" width="34" height="240"/><rect x="208" y="230" width="34" height="240"/><rect x="276" y="230" width="34" height="240"/><rect x="344" y="230" width="34" height="240"/></g>
+    </g>
+    <path d="M150 236 L362 236 L334 456 L178 456 Z" fill="none" stroke="#b91c1c" stroke-width="6" stroke-linejoin="round"/>
+    <ellipse cx="256" cy="346" rx="74" ry="54" fill="#fff"/>
+    <circle cx="228" cy="334" r="11" fill="#3b1d1d"/><circle cx="284" cy="334" r="11" fill="#3b1d1d"/>
+    <circle cx="232" cy="330" r="3.5" fill="#fff"/><circle cx="288" cy="330" r="3.5" fill="#fff"/>
+    <ellipse cx="206" cy="356" rx="13" ry="8" fill="#fb7185" opacity=".6"/><ellipse cx="306" cy="356" rx="13" ry="8" fill="#fb7185" opacity=".6"/>
+    <path d="M238 358 Q256 378 274 358" fill="none" stroke="#3b1d1d" stroke-width="7" stroke-linecap="round"/>
+    <path d="M362 62H452A28 28 0 0 1 480 90V136A28 28 0 0 1 452 164H408L384 190L388 164H362A28 28 0 0 1 334 136V90A28 28 0 0 1 362 62Z" fill="#e11d48"/>
+    <text x="407" y="140" text-anchor="middle" font-family="Be Vietnam Pro" font-weight="900" font-size="74" fill="#fff">?</text>
+  </symbol>
+
+  <symbol id="l4" viewBox="0 0 512 512">
+    <rect width="512" height="512" fill="url(#g4)"/>
+    <g fill="#fff"><circle cx="90" cy="90" r="3"/><circle cx="420" cy="70" r="2.5"/><circle cx="450" cy="190" r="2"/><circle cx="60" cy="260" r="2"/><circle cx="130" cy="420" r="2.5"/><circle cx="400" cy="430" r="3"/><circle cx="300" cy="60" r="2"/></g>
+    <path d="M96 118A44 44 0 1 0 140 74 34 34 0 1 1 96 118Z" fill="#fde68a" opacity=".9"/>
+    <g filter="url(#glow)">
+      <text x="246" y="352" text-anchor="middle" font-family="Dancing Script" font-weight="700" font-size="220" fill="#fbcfe8">Heu</text>
+      <path id="heart" d="M0 8C-14 -10 -40 2 -26 22L0 44 26 22C40 2 14 -10 0 8Z" fill="#fb7185" transform="translate(262 196) scale(1.05)"/>
+    </g>
+    <text x="256" y="430" text-anchor="middle" font-family="Be Vietnam Pro" font-weight="600" font-size="30" letter-spacing="10" fill="#e9d5ff" opacity=".85">MÊ PHIM</text>
+  </symbol>
+
+  <symbol id="l5" viewBox="0 0 512 512">
+    <rect width="512" height="512" fill="#0a0a0a"/>
+    <rect x="52" y="52" width="408" height="408" rx="26" fill="none" stroke="url(#g5)" stroke-width="7"/>
+    <rect x="70" y="70" width="372" height="372" rx="16" fill="none" stroke="#d4a017" stroke-width="2" opacity=".6"/>
+    <line x1="132" y1="178" x2="200" y2="178" stroke="#d4a017" stroke-width="3"/><line x1="312" y1="178" x2="380" y2="178" stroke="#d4a017" stroke-width="3"/>
+    <text x="256" y="192" text-anchor="middle" font-family="Be Vietnam Pro" font-weight="800" font-size="40" letter-spacing="8" fill="#d4a017">RẠP</text>
+    <text x="256" y="320" text-anchor="middle" font-family="Be Vietnam Pro" font-weight="900" font-size="132" letter-spacing="4" fill="url(#g5)">0512</text>
+    <text x="256" y="372" text-anchor="middle" font-family="Be Vietnam Pro" font-weight="600" font-size="21" letter-spacing="6" fill="#d4a017" opacity=".85">PHÒNG CHIẾU RIÊNG</text>
+  </symbol>
+</svg>
+
+<h1>Logo đề xuất cho app của Hêu</h1>
+<p class="sub">Mỗi phương án gồm: icon app · icon trên màn hình điện thoại · thanh tiêu đề trong app</p>
+
+<div class="grid" id="grid"></div>
+
+<script>
+const OPTS = [
+  { id: 'l1', pick: true, name: 'Rạp Nhà Hêu', tag: 'Rạp chiếu riêng, chỉ một khán giả', short: 'Rạp Nhà Hêu',
+    bar: '<span style="font-weight:800;color:#fbbf24;font-size:18px">Rạp Nhà Hêu<small>Hàng 05 · Ghế 12</small></span>',
+    why: 'Vé xem phim in "HÊU", hàng ghế 05 · 12 là ngày sinh 5/12 — chi tiết để Trang tự phát hiện.' },
+  { id: 'l2', name: 'Trang Phim', tag: 'Mỗi ngày lật một trang phim', short: 'Trang Phim',
+    bar: '<span style="font-family:Playfair Display;font-style:italic;font-weight:700;color:#f3e7cc;font-size:20px">Trang Phim<small>trang 0512</small></span>',
+    why: '"Trang" vừa là tên vợ vừa là trang sách; khung phim nằm trên trang giấy, góc trang ghi 0512.' },
+  { id: 'l3', name: 'Hêu Xem Gì?', tag: 'Tối nay Hêu xem gì nè?', short: 'Hêu Xem Gì',
+    bar: '<span style="font-weight:800;color:#ffb4a2;font-size:18px">Hêu Xem Gì?<small>Tối nay xem gì nè 🍿</small></span>',
+    why: 'Hộp bắp rang có mặt cười và bong bóng chat "?" — vui, gần gũi như câu hỏi mỗi tối.' },
+  { id: 'l4', name: 'Hêu Mê Phim', tag: 'Mê phim, mê luôn người làm phim cho mình', short: 'Hêu Mê Phim',
+    bar: '<span style="font-family:Dancing Script;font-weight:700;color:#f9a8d4;font-size:24px">Hêu Mê Phim</span>',
+    why: 'Chữ "Hêu" viết tay phát sáng neon, dấu mũ của chữ ê là một trái tim; bầu trời đêm và trăng.' },
+  { id: 'l5', name: 'Rạp 0512', tag: 'Phòng chiếu số 0512', short: 'Rạp 0512',
+    bar: '<span style="font-weight:900;letter-spacing:3px;color:#e5b53a;font-size:18px">RẠP 0512<small style="letter-spacing:2px">PHÒNG CHIẾU RIÊNG</small></span>',
+    why: 'Biển phòng chiếu đen vàng tối giản, sang; người ngoài không hiểu, chỉ Trang biết 0512 là gì.' },
+]
+const use = id => `<svg viewBox="0 0 512 512"><use href="#${id}"/></svg>`
+document.getElementById('grid').innerHTML = OPTS.map((o, i) => `
+  <div class="card ${o.pick ? 'pick' : ''}">
+    <div class="num">Phương án ${i + 1}</div>
+    <div class="icon">${use(o.id)}</div>
+    <p class="name">${o.name}</p>
+    <p class="tag">"${o.tag}"</p>
+    <div><div class="label">Trên màn hình điện thoại</div>
+      <div class="home"><div class="app"><div class="ghost"></div>Ảnh</div><div class="app"><div class="mini">${use(o.id)}</div>${o.short}</div><div class="app"><div class="ghost"></div>Zalo</div></div></div>
+    <div><div class="label">Thanh tiêu đề trong app</div>
+      <div class="bar"><div class="b-ico">${use(o.id)}</div><div class="b-txt">${o.bar}</div><div class="search"></div></div></div>
+    <p class="why">${o.why}</p>
+  </div>`).join('')
+</script>
+</body>
+</html>

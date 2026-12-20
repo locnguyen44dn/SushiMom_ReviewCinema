@@ -61,7 +61,7 @@ export default function Player({ v, chName, onClose, onNext }: { v: Video; chNam
           {err && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center bg-zinc-900">
               <p>Video này không cho phát trong app.</p>
-              <a href={yt} target="_blank" rel="noreferrer" className={btn + ' bg-rose-600'}>Mở trên YouTube</a>
+              <a href={yt} target="_blank" rel="noreferrer" className={btn + ' gold-bg'}>Mở trên YouTube</a>
             </div>
           )}
         </div>
@@ -70,7 +70,7 @@ export default function Player({ v, chName, onClose, onNext }: { v: Video; chNam
           <p className="text-sm text-zinc-400">{chName}{v.eps && ` · ${v.eps}`}</p>
           <div className="flex flex-wrap gap-2">
             <button className={btn} onClick={onClose}>← Quay lại</button>
-            <a href={yt} target="_blank" rel="noreferrer" className={btn + ' bg-rose-600 hover:bg-rose-500'}>📺 Mở YouTube / Cast lên TV</a>
+            <a href={yt} target="_blank" rel="noreferrer" className={btn + ' gold-bg hover:brightness-110'}>📺 Mở YouTube / Cast lên TV</a>
             <button className={btn} onClick={() => toggle('saved', v.id)}>{st.saved[v.id] ? '★ Đã lưu' : '☆ Xem sau'}</button>
             <button className={btn} onClick={() => toggle('watched', v.id)}>{st.watched[v.id] ? '✓ Đã xem' : '○ Đánh dấu đã xem'}</button>
             {onNext && <button className={btn} onClick={onNext}>Video tiếp ⏭</button>}

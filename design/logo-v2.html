@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rạp 0512 · Logo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  :root { --gold: linear-gradient(135deg, #fff3c4 0%, #e8c26b 25%, #b07d26 50%, #f3d68a 72%, #8e601b 100%); }
+  body { margin: 0; background: #050c08; color: #e2ece5; font-family: 'Be Vietnam Pro', system-ui, sans-serif; padding: 36px 20px 70px; }
+  .gold-text { background: var(--gold); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero { text-align: center; margin-bottom: 34px; }
+  .wm { display: inline-flex; align-items: baseline; gap: .35em; line-height: 1; }
+  .wm .rap { font-weight: 700; letter-spacing: .35em; font-size: .38em; }
+  .wm .num { font-family: 'Playfair Display'; font-weight: 900; font-variant-numeric: lining-nums; }
+  text { font-variant-numeric: lining-nums; }
+  .hero .wm { font-size: 64px; }
+  .hero p { color: #a8b8ad; margin: 10px 0 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 22px; max-width: 1040px; margin: 0 auto; }
+  .card { background: linear-gradient(180deg, #0d1a13, #08110c); border: 1px solid #ffffff10; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 18px; }
+  .card.pick { border-color: #c99a3e; box-shadow: 0 0 0 1px #c99a3e inset, 0 20px 60px #c99a3e14; }
+  .num-l { font-size: 12px; color: #8aa093; letter-spacing: 2px; text-transform: uppercase; }
+  .pick .num-l::after { content: '  ★ Mình khuyên dùng'; color: #e8c26b; }
+  h2 { margin: -8px 0 0; font-size: 22px; }
+  .desc { margin: -8px 0 0; color: #a8b8ad; font-size: 14px; line-height: 1.55; }
+  .icon { width: 250px; height: 250px; border-radius: 56px; overflow: hidden; margin: 2px auto; box-shadow: 0 24px 50px #000a, 0 0 0 1px #ffffff12; }
+  svg.logo { width: 100%; height: 100%; display: block; }
+  .label { font-size: 11px; color: #6f8577; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 7px; }
+  .homes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .home { border-radius: 16px; padding: 14px 0 10px; display: flex; justify-content: center; gap: 14px; }
+  .home.dark { background: linear-gradient(160deg, #0f172a, #1e293b 60%, #334155); }
+  .home.light { background: linear-gradient(160deg, #fde68a, #fbcfe8 55%, #c7d2fe); }
+  .app { width: 58px; text-align: center; font-size: 10.5px; color: #fff; text-shadow: 0 1px 2px #000a; }
+  .light .app { color: #111; text-shadow: none; }
+  .mini { width: 54px; height: 54px; border-radius: 13px; overflow: hidden; margin: 0 auto 5px; box-shadow: 0 4px 12px #0006; }
+  .ghost { width: 54px; height: 54px; border-radius: 13px; background: #ffffff30; margin: 0 auto 5px; }
+  .light .ghost { background: #ffffff90; }
+  .bar { display: flex; align-items: center; gap: 11px; background: #0b0b12; border-radius: 14px; padding: 10px 12px; }
+  .bar .b-ico { width: 36px; height: 36px; border-radius: 9px; overflow: hidden; flex: none; }
+  .bar .wm { font-size: 26px; }
+  .bar small { display: block; font-size: 11px; color: #8aa093; margin-top: 3px; }
+  .bar .search { flex: 1; height: 30px; border-radius: 9px; background: #ffffff12; }
+  .phone { width: 210px; height: 420px; border-radius: 34px; margin: 0 auto; position: relative; overflow: hidden; border: 6px solid #1c1c1f; box-shadow: 0 20px 50px #000a;
+           background: radial-gradient(ellipse at 50% 18%, #ffd9a033, transparent 55%), repeating-linear-gradient(90deg, #ffffff08 0 4px, #00000038 14px, #ffffff08 28px), radial-gradient(ellipse at 50% 40%, #1f8a57, #0f5134 55%, #04190f);
+           display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+  .phone .p-ico { width: 104px; height: 104px; border-radius: 24px; overflow: hidden; box-shadow: 0 14px 30px #0009; }
+  .phone .wm { font-size: 40px; }
+  .phone .t { font-size: 12px; color: #f3d9c8cc; letter-spacing: .5px; }
+  .phone .seat { position: absolute; bottom: 22px; font-size: 10px; letter-spacing: 3px; color: #e8c26baa; }
+  .row2 { display: grid; grid-template-columns: 1fr; gap: 18px; }
+  .section { max-width: 1500px; margin: 34px auto 0; background: #0a140f; border: 1px solid #ffffff10; border-radius: 24px; padding: 24px; }
+  .section h3 { margin: 0 0 14px; font-size: 18px; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 12px; }
+  .sw { width: 150px; border-radius: 14px; overflow: hidden; background: #0f1c15; font-size: 12px; }
+  .sw div { height: 64px; }
+  .sw p { margin: 8px 10px 10px; line-height: 1.4; color: #a8b8ad; }
+  .sw b { color: #e2ece5; }
+  ul { margin: 0; padding-left: 20px; color: #b9cbbf; line-height: 1.7; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<!-- Định nghĩa dùng chung: vàng ánh kim, nhung, bóng đổ, hạt bắp -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff3c4"/><stop offset=".25" stop-color="#e8c26b"/><stop offset=".5" stop-color="#b07d26"/><stop offset=".72" stop-color="#f3d68a"/><stop offset="1" stop-color="#8e601b"/>
+    </linearGradient>
+    <radialGradient id="velvet" cx=".5" cy=".42" r=".78"><stop offset="0" stop-color="#1f8a57"/><stop offset=".55" stop-color="#0f5134"/><stop offset="1" stop-color="#04190f"/></radialGradient>
+    <linearGradient id="fold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".05"/><stop offset=".5" stop-color="#000" stop-opacity=".26"/><stop offset="1" stop-color="#fff" stop-opacity=".05"/></linearGradient>
+    <pattern id="folds" width="56" height="512" patternUnits="userSpaceOnUse"><rect width="56" height="512" fill="url(#fold)"/></pattern>
+    <radialGradient id="spot" cx=".5" cy=".12" r=".62"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".28"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="vignette" cx=".5" cy=".5" r=".72"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>
+    <radialGradient id="dark" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#0c3121"/><stop offset="1" stop-color="#020805"/></radialGradient>
+    <radialGradient id="kernel" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fffdf5"/><stop offset=".55" stop-color="#fbe7b5"/><stop offset="1" stop-color="#e3b25e"/></radialGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="10" stdDeviation="11" flood-color="#000" flood-opacity=".5"/></filter>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#3a1a00" flood-opacity=".35"/></filter>
+  </defs>
+</svg>
+
+<div class="hero">
+  <div class="wm"><span class="rap gold-text">RẠP</span><span class="num gold-text">0512</span></div>
+  <p>Phòng chiếu riêng của Hêu · Linh vật: bé Popcorn ôm vé · bé Sushi ngồi trên</p>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="section">
+  <h3>Bảng màu & chữ (dùng chung cho cả app)</h3>
+  <div class="swatches">
+    <div class="sw"><div style="background:#0f5134"></div><p><b>Nhung lục bảo</b><br>#0F5134 · nền chính</p></div>
+    <div class="sw"><div style="background:#1f8a57"></div><p><b>Xanh rèm</b><br>#1F8A57 · điểm nhấn</p></div>
+    <div class="sw"><div style="background:var(--gold)"></div><p><b>Vàng ánh kim</b><br>#E8C26B → #B07D26 · logo, nút chính</p></div>
+    <div class="sw"><div style="background:#fbe7b5"></div><p><b>Bắp bơ</b><br>#FBE7B5 · chữ nổi, nhãn</p></div>
+    <div class="sw"><div style="background:#050c08"></div><p><b>Đêm rạp</b><br>#050C08 · nền giao diện</p></div>
+  </div>
+  <p class="desc" style="margin-top:16px">Chữ: <b style="font-family:'Playfair Display';font-weight:900;font-size:18px">0512 Playfair Display</b> cho tên &amp; số (sang, kiểu poster phim) · <b>Be Vietnam Pro</b> cho nội dung (đọc tốt tiếng Việt).</p>
+</div>
+
+<script>
+let uid = 0
+const nid = p => p + (++uid)
+
+// Hạt bắp: 4 vòng tròn chồng nhau cho dáng "nở" tự nhiên
+const kernel = (x, y, r) => [[0, 0, 1], [.6, -.4, .75], [-.55, -.35, .7], [.1, -.8, .6]]
+  .map(([dx, dy, k]) => `<circle cx="${x + dx * r}" cy="${y + dy * r}" r="${r * k}"/>`).join('')
+const popcorn = list => `<g fill="url(#kernel)" stroke="#c98f3e" stroke-opacity=".45" stroke-width="1.5" filter="url(#soft)">${list.map(k => kernel(...k)).join('')}</g>`
+
+// Hộp bắp: sọc đỏ nhung / kem theo phối cảnh, viền vàng, bóng sáng bên trái
+function bucket(cx, top, w, bw, h, n = 7, inner = '') {
+  const id = nid('bk'), x1 = cx - w / 2, x2 = cx + w / 2, b1 = cx - bw / 2, b2 = cx + bw / 2, bot = top + h
+  let s = ''
+  for (let i = 0; i < n; i++) {
+    const t0 = i / n, t1 = (i + 1) / n
+    s += `<path d="M${x1 + (x2 - x1) * t0} ${top}L${x1 + (x2 - x1) * t1} ${top}L${b1 + (b2 - b1) * t1} ${bot}L${b1 + (b2 - b1) * t0} ${bot}Z" fill="${i % 2 ? '#fff3dc' : '#0f6e43'}"/>`
+  }
+  return `<clipPath id="${id}"><path d="M${x1} ${top}L${x2} ${top}L${b2} ${bot}L${b1} ${bot}Z"/></clipPath>
+    <g filter="url(#shadow)"><g clip-path="url(#${id})">${s}${inner}
+      <rect x="${x1}" y="${top}" width="${w * .38}" height="${h}" fill="url(#gloss)"/>
+      <rect x="${x1}" y="${bot - h * .3}" width="${w}" height="${h * .3}" fill="url(#shade)"/></g>
+      <rect x="${x1 - 8}" y="${top - 7}" width="${w + 16}" height="20" rx="10" fill="url(#gold)"/></g>`
+}
+
+// Vé vàng: khoét bán nguyệt 2 bên, đường răng cưa, cuống vé ghi HÊU
+function ticket(cx, cy, w, h, rot, o = {}) {
+  const { big = '0512', top = 'RẠP', bottom = 'PRIVATE SCREENING', guest = 'HÊU' } = o
+  const id = nid('tk'), x = -w / 2, y = -h / 2, r = h * .16, stub = w * .2, px = -x - stub, mx = (x + px) / 2
+  return `<g transform="translate(${cx} ${cy}) rotate(${rot})" filter="url(#shadow)">
+    <mask id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h * .1}" fill="#fff"/>
+      <circle cx="${x}" cy="0" r="${r}" fill="#000"/><circle cx="${-x}" cy="0" r="${r}" fill="#000"/>
+      <circle cx="${px}" cy="${y}" r="${r * .5}" fill="#000"/><circle cx="${px}" cy="${-y}" r="${r * .5}" fill="#000"/></mask>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#gold)" mask="url(#${id})"/>
+    <rect x="${x + h * .09}" y="${y + h * .09}" width="${w - h * .18}" height="${h * .82}" rx="${h * .05}" fill="none" stroke="#6b4510" stroke-opacity=".4" stroke-width="${h * .014}" mask="url(#${id})"/>
+    <line x1="${px}" y1="${y + r * .7}" x2="${px}" y2="${-y - r * .7}" stroke="#6b4510" stroke-opacity=".6" stroke-width="${h * .022}" stroke-dasharray="${h * .055} ${h * .055}"/>
+    <text x="${mx}" y="${-h * .2}" text-anchor="middle" font-family="Be Vietnam Pro" font-weight="800" font-size="${h * .12}" letter-spacing="${h * .07}" fill="#3a1a12">${top}</text>
+    <text x="${mx}" y="${h * .19}" text-anchor="middle" font-family="Playfair Display" font-weight="900" font-size="${h * .44}" fill="#3a1a12">${big}</text>
+    <text x="${mx}" y="${h * .36}" text-anchor="middle" font-family="Be Vietnam Pro" font-weight="700" font-size="${h * .085}" letter-spacing="${h * .03}" fill="#1f4d36" fill-opacity=".85">${bottom}</text>
+    <text transform="translate(${px + stub / 2} 0) rotate(90)" text-anchor="middle" dy="${h * .05}" font-family="Be Vietnam Pro" font-weight="800" font-size="${h * .13}" letter-spacing="${h * .05}" fill="#3a1a12">${guest}</text>
+  </g>`
+}
+
+// Khuôn mặt cười trên nhãn oval kem viền vàng
+const face = (cx, cy, k = 1) => `<g transform="translate(${cx} ${cy}) scale(${k})">
+  <ellipse rx="64" ry="47" fill="#fff8ea" stroke="url(#gold)" stroke-width="3.5"/>
+  <ellipse cx="-24" cy="-9" rx="9.5" ry="12" fill="#0a2418"/><ellipse cx="24" cy="-9" rx="9.5" ry="12" fill="#0a2418"/>
+  <circle cx="-21" cy="-13.5" r="3.8" fill="#fff"/><circle cx="27" cy="-13.5" r="3.8" fill="#fff"/>
+  <circle cx="-26.5" cy="-4" r="1.6" fill="#fff" opacity=".85"/><circle cx="21.5" cy="-4" r="1.6" fill="#fff" opacity=".85"/>
+  <ellipse cx="-42" cy="11" rx="11" ry="6.5" fill="#f472b6" opacity=".45"/><ellipse cx="42" cy="11" rx="11" ry="6.5" fill="#f472b6" opacity=".45"/>
+  <path d="M-14 8 Q0 30 14 8 Q0 13 -14 8Z" fill="#3a1a12"/><ellipse cx="0" cy="17.5" rx="6" ry="3.6" fill="#fb7185"/>
+</g>`
+
+const velvet = `<rect width="512" height="512" fill="url(#velvet)"/><rect width="512" height="512" fill="url(#folds)"/><rect width="512" height="512" fill="url(#spot)"/><rect width="512" height="512" fill="url(#vignette)"/>`
+
+// ---- Bé Popcorn: mọi bộ phận chung 1 màu viền + độ dày để thành 1 khối ----
+const OUT = '#0a2418', OW = 4.5
+const faceOn = (cx, cy) => `<g transform="translate(${cx} ${cy})">
+  ${[-1, 1].map(k => `
+    <ellipse cx="${k * 34}" cy="-12" rx="15.5" ry="18.5" fill="#fff" stroke="${OUT}" stroke-width="4"/>
+    <ellipse cx="${k * 34 - k * 1.5}" cy="-8" rx="10.5" ry="13" fill="#14100c"/>
+    <circle cx="${k * 34 + 2.5}" cy="-13.5" r="4.4" fill="#fff"/><circle cx="${k * 34 - 3.5}" cy="-2" r="1.9" fill="#fff" opacity=".9"/>
+    <ellipse cx="${k * 58}" cy="13" rx="13" ry="7.5" fill="#f9a8d4" opacity=".8"/>`).join('')}
+  <path d="M-17 7 Q0 33 17 7 Q0 13 -17 7Z" fill="#3a1a12" stroke="${OUT}" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M-8 19 Q0 14 8 19 Q0 25 -8 19Z" fill="#fb7185"/>
+</g>`
+const limb = d => `<path d="${d}" stroke="${OUT}" stroke-width="18" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#fff3dc" stroke-width="9.5" fill="none" stroke-linecap="round"/>`
+const glove = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})">
+  <ellipse rx="21" ry="18" fill="#fffaf0" stroke="${OUT}" stroke-width="${OW}"/>
+  <path d="M-10 -4h19M-10 4h19" stroke="#d9b779" stroke-width="2.4" stroke-linecap="round"/>
+  <ellipse cx="-6" cy="-8" rx="7" ry="3.5" fill="#fff" opacity=".8"/></g>`
+const shoe = (x, y, flip) => `<g transform="translate(${x} ${y}) scale(${flip ? -1 : 1} 1)">
+  <path d="M-26 6 C-28 -12 4 -16 22 -4 C30 2 28 12 18 13 L-20 13 C-25 13 -26 10 -26 6Z" fill="#0f6e43" stroke="${OUT}" stroke-width="${OW}" stroke-linejoin="round"/>
+  <path d="M-16 -6 C-6 -10 6 -9 14 -4" stroke="#fff" stroke-opacity=".45" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <rect x="-27" y="8" width="51" height="5" rx="2.5" fill="url(#gold)"/></g>`
+
+function bigTicket(cx, cy, w, h, rot) {
+  const id = nid('tk'), x = -w / 2, y = -h / 2, r = h * .15, stub = w * .2, px = -x - stub, mx = (x + px) / 2
+  const shape = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h * .1}"/>`
+  return `<g transform="translate(${cx} ${cy}) rotate(${rot})" filter="url(#shadow)">
+    <mask id="${id}"><rect x="${x - 10}" y="${y - 10}" width="${w + 20}" height="${h + 20}" fill="#000"/><g fill="#fff">${shape}</g>
+      <circle cx="${x}" cy="0" r="${r}" fill="#000"/><circle cx="${-x}" cy="0" r="${r}" fill="#000"/>
+      <circle cx="${px}" cy="${y}" r="${r * .5}" fill="#000"/><circle cx="${px}" cy="${-y}" r="${r * .5}" fill="#000"/></mask>
+    <g mask="url(#${id})">
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#gold)"/>
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h * .1}" fill="none" stroke="${OUT}" stroke-width="${OW * 2}"/>
+      <rect x="${x + 14}" y="${y + 12}" width="${px - x - 24}" height="${h - 24}" rx="6" fill="none" stroke="#6b4510" stroke-opacity=".45" stroke-width="1.8"/>
+    </g>
+    <clipPath id="${id}c">${shape}</clipPath>
+    <g clip-path="url(#${id}c)">${[x, -x].map(cx2 => `<circle cx="${cx2}" cy="0" r="${r}" fill="none" stroke="${OUT}" stroke-width="${OW * 2}"/>`).join('')}</g>
+    <line x1="${px}" y1="${y + 10}" x2="${px}" y2="${-y - 10}" stroke="#6b4510" stroke-opacity=".7" stroke-width="2.6" stroke-dasharray="6 6"/>
+    <text x="${mx}" y="${-h * .27}" text-anchor="middle" font-family="Be Vietnam Pro" font-weight="800" font-size="${h * .085}" letter-spacing="${h * .04}" fill="#1f4d36" fill-opacity=".8">★ VÉ VIP ★</text>
+    <text x="${mx}" y="${h * .04}" text-anchor="middle" font-family="Playfair Display" font-weight="900" font-size="${h * .3}" fill="#0b3624">RẠP 0512</text>
+    <text x="${mx}" y="${h * .27}" text-anchor="middle" font-family="Be Vietnam Pro" font-weight="800" font-size="${h * .16}" letter-spacing="${h * .02}" fill="#0b3624">CHỊ HÊU</text>
+    <text x="${mx}" y="${h * .4}" text-anchor="middle" font-family="Be Vietnam Pro" font-weight="700" font-size="${h * .075}" letter-spacing="${h * .03}" fill="#1f4d36" fill-opacity=".8">PRIVATE SCREENING</text>
+    <text x="${px + stub / 2}" y="${h * .12}" text-anchor="middle" font-size="${h * .3}" fill="#0b3624">★</text>
+  </g>`
+}
+
+// ---- Sushi trên miệng hộp ----
+const grains = (pts, k, g = k) => pts.map(([gx, gy, a]) => `<ellipse cx="${gx * k}" cy="${gy * k}" rx="${g * .09}" ry="${g * .045}" transform="rotate(${a} ${gx * k} ${gy * k})" fill="#e3d8c0"/>`).join('')
+function maki(x, y, r) {
+  const ry = r * .6, h = r * .55
+  return `<g transform="translate(${x} ${y})" filter="url(#soft)">
+    <path d="M${-r} 0 L${-r} ${h} A${r} ${ry} 0 0 0 ${r} ${h} L${r} 0Z" fill="#13241b" stroke="${OUT}" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M${-r * .78} ${h * .3} L${-r * .78} ${h + ry * .55}" stroke="#fff" stroke-opacity=".12" stroke-width="${r * .18}" stroke-linecap="round"/>
+    <ellipse rx="${r}" ry="${ry}" fill="#1c3326" stroke="${OUT}" stroke-width="3.5"/>
+    <ellipse rx="${r * .8}" ry="${ry * .8}" fill="#fffdf6"/>
+    ${grains([[-.5, -.2, 20], [-.3, .3, -30], [.45, .25, 40], [.5, -.25, -20], [-.05, -.42, 10], [.05, .45, -10]], r)}
+    <ellipse rx="${r * .36}" ry="${ry * .38}" fill="#ff8f5e"/>
+    <ellipse cx="${r * .2}" cy="${-ry * .08}" rx="${r * .14}" ry="${ry * .14}" fill="#7cc46a"/>
+  </g>`
+}
+function nigiri(x, y, w, rot, fish, stripe) {
+  return `<g transform="translate(${x} ${y}) rotate(${rot})" filter="url(#soft)">
+    <rect x="${-w / 2}" y="${-w * .1}" width="${w}" height="${w * .36}" rx="${w * .18}" fill="#fffdf6" stroke="${OUT}" stroke-width="3.5"/>
+    ${grains([[-.36, .1, 15], [-.22, .19, -20], [-.06, .12, 30], [.1, .2, -10], [.24, .11, 25], [.38, .17, -15], [-.42, .18, 5], [.02, .05, -30]], w, 30)}
+    <path d="M${-w * .56} ${-w * .02} C${-w * .42} ${-w * .3} ${w * .4} ${-w * .33} ${w * .57} ${-w * .07} C${w * .5} ${w * .09} ${-w * .44} ${w * .13} ${-w * .56} ${-w * .02}Z" fill="${fish}" stroke="${OUT}" stroke-width="3.5" stroke-linejoin="round"/>
+    ${[-.28, 0, .28].map(t => `<path d="M${w * (t - .04)} ${-w * .2} Q${w * (t + .05)} ${-w * .06} ${w * (t - .02)} ${w * .07}" fill="none" stroke="${stripe}" stroke-width="${w * .035}" stroke-linecap="round"/>`).join('')}
+    <path d="M${-w * .36} ${-w * .15} Q0 ${-w * .27} ${w * .32} ${-w * .19}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="${w * .025}" stroke-linecap="round"/>
+  </g>`
+}
+// Bé Sushi — y hệt linh vật của SushiHouse Roomrent (look.js: mascot) để cùng hệ sinh thái
+function beSushi(cx, cy, r) {
+  const G = [[-.45, -.35, .4], [.1, -.55, -.5], [.48, -.2, 1.2], [-.55, .25, 1], [.42, .38, -.3], [-.1, .52, .2], [.05, -.22, .9]]
+  const fy = cy + r * .04, w = r * .36, by = cy - r * .95
+  const lobe = d => `M${cx} ${by} L${cx + d * w} ${by - w * .6} Q${cx + d * w * 1.28} ${by} ${cx + d * w} ${by + w * .6}Z`
+  return `<g filter="url(#shadow)">
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="#0C110F"/>
+    <circle cx="${cx}" cy="${cy}" r="${r * .98}" fill="none" stroke="#C99B45" stroke-width="${r * .035}"/>
+    <circle cx="${cx}" cy="${cy}" r="${r * .8}" fill="#FFFDF7"/>
+    ${G.map(([gx, gy, a]) => `<ellipse cx="${cx + gx * r}" cy="${cy + gy * r}" rx="${r * .075}" ry="${r * .035}" transform="rotate(${a * 57.3} ${cx + gx * r} ${cy + gy * r})" fill="#E9DDC4"/>`).join('')}
+    ${[-.3, .3].map(dx => `<ellipse cx="${cx + dx * r}" cy="${fy}" rx="${r * .075}" ry="${r * .095}" fill="#2A211C"/>
+      <circle cx="${cx + dx * r + r * .025}" cy="${fy - r * .035}" r="${r * .028}" fill="#fff"/>
+      <ellipse cx="${cx + dx * r * 1.62}" cy="${fy + r * .16}" rx="${r * .11}" ry="${r * .065}" fill="#F59A9A" opacity=".8"/>`).join('')}
+    <path d="M${cx - r * .1} ${fy + r * .13} Q${cx} ${fy + r * .25} ${cx + r * .1} ${fy + r * .13}" fill="none" stroke="#2A211C" stroke-width="${r * .045}" stroke-linecap="round"/>
+    <path d="${lobe(-1)}" fill="#F0789A" stroke="#F0789A" stroke-width="${w * .12}" stroke-linejoin="round"/>
+    <path d="${lobe(1)}" fill="#F0789A" stroke="#F0789A" stroke-width="${w * .12}" stroke-linejoin="round"/>
+    <circle cx="${cx}" cy="${by}" r="${w * .3}" fill="#D9557B"/>
+  </g>`
+}
+// Bé Sushi ngồi lọt giữa đống bắp của bé Popcorn
+const topping = () =>
+  popcorn([[160, 186, 26], [196, 158, 28], [318, 158, 28], [352, 186, 26], [186, 124, 21], [326, 124, 21], [230, 150, 22], [284, 150, 22]])
+  + beSushi(256, 116, 60)
+  + popcorn([[212, 180, 26], [256, 186, 27], [300, 180, 26], [176, 196, 22], [336, 196, 22]])
+
+const sushiPile = () =>
+  maki(256, 84, 30)
+  + nigiri(192, 130, 122, -16, '#ff8f5e', '#ffe1cf') + nigiri(320, 128, 122, 16, '#e0464f', '#f8b4b6')
+  + maki(166, 166, 30) + maki(346, 166, 30) + maki(256, 160, 34)
+
+const mascot = () => {
+  const top = 190, h = 200, w = 240, bw = 180, cx = 256, bot = top + h, x1 = cx - w / 2, x2 = cx + w / 2, b1 = cx - bw / 2, b2 = cx + bw / 2
+  return `<ellipse cx="256" cy="474" rx="112" ry="12" fill="#000" opacity=".38"/>`
+    // chân + giày (sau thân)
+    + limb('M228 380 C226 410 222 430 220 452') + limb('M284 380 C286 410 290 430 292 452')
+    + shoe(212, 455, false) + shoe(300, 455, true)
+    // bắp + thân
+    + topping()
+    + bucket(cx, top, w, bw, h, 7, faceOn(256, 244))
+    + `<path d="M${x1} ${top}L${x2} ${top}L${b2} ${bot}L${b1} ${bot}Z" fill="none" stroke="${OUT}" stroke-width="${OW}" stroke-linejoin="round"/>
+       <rect x="${x1 - 8}" y="${top - 7}" width="${w + 16}" height="20" rx="10" fill="url(#gold)" stroke="${OUT}" stroke-width="${OW}"/>`
+    // tay mọc từ hai bên thân, ôm vé
+    + limb('M152 254 C116 258 98 274 101 292') + limb('M360 254 C394 256 406 264 402 272')
+    + bigTicket(256, 345, 340, 128, -4)
+    + glove(102, 296, -10) + glove(401, 276, 10)
+}
+
+const LOGOS = {
+  // B — Bé Popcorn ôm vé: icon app
+  B: () => velvet + mascot(),
+  // M — bản maskable cho Android: thu nhỏ 80% vào vùng an toàn
+  M: () => velvet + `<g transform="translate(51.2 51.2) scale(.8)">${mascot()}</g>`,
+  // C — Huy hiệu rạp với bé Popcorn ở giữa: màn hình chào
+  C: () => {
+    const p = nid('ring')
+    return `<rect width="512" height="512" fill="url(#dark)"/>
+      <circle cx="256" cy="256" r="180" fill="url(#velvet)"/><circle cx="256" cy="256" r="180" fill="url(#folds)" opacity=".8"/>
+      <circle cx="256" cy="256" r="232" fill="none" stroke="url(#gold)" stroke-width="5"/>
+      <circle cx="256" cy="256" r="182" fill="none" stroke="url(#gold)" stroke-width="3"/>
+      <path id="${p}" d="M256 50 a206 206 0 1 1 -0.1 0" fill="none"/>
+      <text font-family="Be Vietnam Pro" font-weight="700" font-size="23" fill="url(#gold)" letter-spacing="4"><textPath href="#${p}" textLength="1270" lengthAdjust="spacing">RẠP 0512 ✦ PHÒNG CHIẾU RIÊNG CỦA HÊU ✦ PRIVATE SCREENING ✦</textPath></text>
+      <g transform="translate(256 262) scale(.56) translate(-256 -270)">${mascot()}</g>`
+  },
+}
+const svg = k => `<svg class="logo" viewBox="0 0 512 512">${LOGOS[k]()}</svg>`
+const wm = `<div class="wm"><span class="rap gold-text">RẠP</span><span class="num gold-text">0512</span></div>`
+
+const OPTS = [
+  { k: 'B', pick: true, name: 'Bé Popcorn ôm vé · Icon app', desc: 'Bé Popcorn có tay, chân, giày xanh, đứng vững trên sân khấu, bé Sushi (linh vật nhà Sushi, giống SushiHouse Roomrent) ngồi trên đống bắp; hai tay găng trắng chìa tấm vé mời "RẠP 0512 · CHỊ HÊU" (Private Screening) — như đang đứng đón Hêu ở cửa rạp. Dùng cho icon điện thoại, favicon, thanh tiêu đề.' },
+  { k: 'C', name: 'Huy hiệu rạp · Màn hình chào', desc: 'Bé Popcorn ôm vé đứng giữa huy hiệu vàng, chữ chạy quanh: "Phòng chiếu riêng của Hêu · Private Screening". Dùng cho màn hình chào khi mở app và ảnh chia sẻ.' },
+]
+// Chế độ xuất: logo-v2.html#B, #C hoặc #M → chỉ vẽ icon 512×512 (dùng để xuất PNG)
+if (/^#[BCM]$/.test(location.hash)) {
+  document.body.style.cssText = 'margin:0;padding:0;background:transparent'
+  document.body.innerHTML = document.querySelector('svg[aria-hidden]').outerHTML + `<div style="width:512px;height:512px">${svg(location.hash[1])}</div>`
+  throw 0
+}
+document.getElementById('grid').innerHTML = OPTS.map(o => `
+  <div class="card ${o.pick ? 'pick' : ''}">
+    <div class="num-l">${o.k === 'B' ? 'Logo chính' : 'Phiên bản phụ'}</div>
+    <h2>${o.name}</h2>
+    <p class="desc">${o.desc}</p>
+    <div class="icon">${svg(o.k)}</div>
+    <div class="row2">
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div><div class="label">Màn hình điện thoại</div>
+          <div class="homes">
+            <div class="home dark"><div class="app"><div class="ghost"></div>Ảnh</div><div class="app"><div class="mini">${svg(o.k)}</div>Rạp 0512</div></div>
+            <div class="home light"><div class="app"><div class="mini">${svg(o.k)}</div>Rạp 0512</div><div class="app"><div class="ghost"></div>Zalo</div></div>
+          </div></div>
+        <div><div class="label">Thanh tiêu đề</div>
+          <div class="bar"><div class="b-ico">${svg(o.k)}</div><div>${wm}<small>Phòng chiếu riêng của Hêu</small></div></div></div>
+      </div>
+      <div><div class="label">Màn hình chào</div>
+        <div class="phone"><div class="p-ico">${svg(o.k)}</div>${wm}<div class="t">Phòng chiếu riêng của Hêu</div><div class="seat">PRIVATE SCREENING</div></div></div>
+    </div>
+  </div>`).join('')
+</script>
+</body>
+</html>

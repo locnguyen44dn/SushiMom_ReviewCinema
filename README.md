@@ -1,4 +1,7 @@
-# Phim Của Em
+# Rạp 0512
+
+*Phòng chiếu riêng của Hêu* — linh vật: bé Popcorn ôm vé VIP, bé Sushi ngồi trên (cùng nhà Sushi với SushiHouse Roomrent).
+Logo vẽ bằng SVG trong `design/logo-v2.html` (mở `#B`, `#C`, `#M` để xuất icon 512px).
 
 Trang xem video review / tóm tắt phim Hàn, phim Trung từ các kênh YouTube yêu thích.
 Chạy hoàn toàn miễn phí: GitHub Actions + GitHub Pages + RSS YouTube (+ Firebase tuỳ chọn).

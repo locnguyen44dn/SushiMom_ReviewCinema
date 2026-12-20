@@ -14,6 +14,7 @@ const G: [id: string, icon: string, label: string, words: string][] = [
   ['sieunang', '🦸', 'Viễn tưởng · Siêu năng lực', 'vien tuong|sieu nang luc|di nang|sieu pham|sieu anh hung|than duoc|vu tru|da vu tru|nghe hieu|bao vat|linh tuyen|mcu|avengers|marvel|dune|supernatural|superpower'],
   ['nucuong', '💪', 'Nữ cường · Vả mặt', 'va mat|nu cuong|ep chia|ep tra|bi sa thai|bi an va|bi danh mang|phan don|dut ao|dut khoat|tinh ngo|chiu nhuc|nhan nhin|co gai buong tay|mo loi|co lot xac|lot xac tro ve|lot xac ban than|doi ca von|thanh cong ruc ro'],
   ['tamly', '🧠', 'Tâm lý · Xã hội', 'tam ly|xa hoi(?! den)|bat hanh|nguoi ngheo|song ra sao|cam giac|tiet kiem|dong tinh|loi ich ca nhan|thay doi the gioi|tham vong|nguoi khuan vac|nuoi duoc'],
+  ['hoathinh', '🎨', 'Hoạt hình', "hoat hinh|anime|pixar|disney|dreamworks|ghibli|doraemon|nobita|cartoon|animation|animated|meatballs|bug's life|toy story|shrek|frozen|kung fu panda|zootopia|inside out|minions|despicable me|spirited away"],
 ]
 export const GENRES = G.map(([id, icon, label]) => ({ id, icon, label }))
 const RX = G.map(([id, , , w]) => [id, new RegExp(`\\b(${w})\\b`)] as const)

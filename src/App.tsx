@@ -7,12 +7,12 @@ import { FilmCard, FollowRow, PartsSheet, ago, type Follow } from './FilmCard'
 import { buildGroups, fresh, single, target, type Group } from './groups'
 import { login, logout, toggle, useAuth, useStore, warmUp } from './store'
 
-export type Video = { id: string; title: string; name: string; eps?: string; ch: string; pub: string; country: 'han' | 'trung' | 'nhat' | 'khac'; kind?: 'nguoi' | 'ai' }
-type Row = Video & { k: 'nguoi' | 'ai'; s: string; g: string[] }
+export type Video = { id: string; title: string; name: string; eps?: string; ch: string; pub: string; country: 'han' | 'trung' | 'nhat' | 'khac'; kind?: 'nguoi' | 'ai' | 'hoathinh' }
+type Row = Video & { k: 'nguoi' | 'ai' | 'hoathinh'; s: string; g: string[] }
 type Data = { updated: string; channels: { id: string; name: string; country?: string; type?: string }[]; videos: Video[] }
 type Tab = 'new' | 'cont' | 'saved' | 'watched'
 
-const KINDS = [['nguoi', '🎬', 'Người đóng'], ['ai', '🤖', 'Phim AI']] as const
+const KINDS = [['nguoi', '🎬', 'Người đóng'], ['ai', '🤖', 'Phim AI'], ['hoathinh', '🎨', 'Hoạt hình']] as const
 const COUNTRIES = [['han', '🇰🇷', 'Hàn'], ['trung', '🇨🇳', 'Trung'], ['nhat', '🇯🇵', 'Nhật'], ['khac', '🌏', 'Khác']] as const
 const FLAG: Record<string, string> = { han: '🇰🇷', trung: '🇨🇳', nhat: '🇯🇵', khac: '🌏' }
 const SORTS = [['new', '↓ Mới nhất'], ['old', '↑ Cũ nhất'], ['channel', '📺 Theo kênh'], ['random', '🎲 Ngẫu nhiên']] as const
@@ -89,7 +89,7 @@ export default function App({ tv }: { tv: boolean }) {
   // Chuẩn hoá 1 lần: chuỗi tìm kiếm (tiêu đề + tên kênh, bỏ dấu) và thể loại của từng video
   const rows = useMemo<Row[]>(() => (data?.videos ?? []).map(v => {
     const t = norm(v.title)
-    return { ...v, k: v.kind ?? 'nguoi', s: t + ' ' + norm(chName[v.ch] ?? ''), g: genresOf(t) }
+    return { ...v, k: v.kind ?? 'nguoi', s: t + ' ' + norm(chName[v.ch] ?? ''), g: v.kind === 'hoathinh' ? [...new Set([...genresOf(t), 'hoathinh'])] : genresOf(t) }
   }), [data, chName])
 
   // Lọc + đếm số phim cho từng lựa chọn (đếm theo các bộ lọc còn lại) trong một lượt duyệt
@@ -183,7 +183,7 @@ export default function App({ tv }: { tv: boolean }) {
   const num = (n = 0) => <span className="text-[11px] tabular-nums opacity-60">{n}</span>
   const sep = <span className="w-px bg-white/10 mx-0.5 shrink-0" />
 
-  const chItems: Item[] = (data?.channels ?? []).map(c => ({ id: c.id, label: c.name, icon: FLAG[c.country ?? ''] ?? '🎬', count: cnt.ch[c.id] ?? 0, sub: c.type === 'ai' ? '🤖 Phim AI' : undefined }))
+  const chItems: Item[] = (data?.channels ?? []).map(c => ({ id: c.id, label: c.name, icon: FLAG[c.country ?? ''] ?? '🎬', count: cnt.ch[c.id] ?? 0, sub: c.type === 'ai' ? '🤖 Phim AI' : c.type === 'hoathinh' ? '🎨 Hoạt hình' : undefined }))
   const genreItems: Item[] = GENRES.map(g => ({ ...g, count: cnt.genre[g.id] ?? 0 }))
 
   return (

@@ -1,7 +1,7 @@
 // Service worker "ưu tiên mạng": có mạng → luôn lấy bản mới nhất (và lưu lại); mất mạng → dùng bản đã lưu.
 // Nhờ vậy mỗi lần deploy, app cài trên điện thoại tự dùng bản mới ở lần mở kế tiếp.
 // Chỉ lưu file của chính trang này; video, ảnh YouTube và dữ liệu Firebase đi thẳng ra mạng.
-const CACHE = 'rap-0512-v10'
+const CACHE = 'rap-0512-v11'
 
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', e => {

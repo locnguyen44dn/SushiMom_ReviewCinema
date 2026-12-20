@@ -54,7 +54,7 @@ export function FilmCard({ g, st, chName, onPlay, onParts }: {
         <span className="truncate flex-1">{chName[v.ch]}{g.chs.length > 1 && ` +${g.chs.length - 1} kênh`} · {ago(g.latest)}</span>
         {multi && (
           <button onClick={() => onParts(g)} className="shrink-0 px-2 py-1 rounded-md bg-velvet text-gold-soft ring-1 ring-gold/30 hover:brightness-125 font-medium">
-            📚 {parts > 1 ? `${parts} phần` : `${g.all.length} bản`}
+            📚 {parts > 1 ? `${parts} ${g.main.every(x => /^Tập \d+$/.test(x.eps ?? '')) ? 'tập' : 'phần'}` : `${g.all.length} bản`}
           </button>
         )}
         <button onClick={save} className="shrink-0 text-base px-1.5 rounded hover:bg-white/10" title={multi ? 'Lưu cả bộ' : 'Xem sau'}>

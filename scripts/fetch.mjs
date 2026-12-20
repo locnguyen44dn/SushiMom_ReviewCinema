@@ -16,6 +16,12 @@ const pick = (x, re) => (x.match(re) || [])[1]
 
 // "[Review Phim] Tên | Tóm Tắt Phim Hàn" → { name, eps }
 function clean(title) {
+  // Anime: "Tên Anime - Mùa 2 - Tập 08 [Việt sub]" → name "Tên Anime - Mùa 2", eps "Tập 08"
+  const t0 = title.replace(/\s*[\[【(](việt ?sub|vietsub|lồng tiếng|thuyết minh)[\]】)]\s*/gi, ' ').trim()
+  const ep = t0.match(/^(.+?)\s+[-–]\s+tập\s*(\d+)\s*$/i)
+  if (ep) return { name: ep[1].replace(/\s+[-–]\s+/g, ' - ').trim(), eps: `Tập ${ep[2]}` }
+  const full = t0.match(/^\[\s*anime trọn bộ\s*\]\s*(.+)$/i)
+  if (full) return { name: full[1].trim(), eps: 'Trọn bộ' }
   const [head, ...rest] = title.split('|').map(s => s.trim())
   // Bỏ tiền tố kênh: "【LanOct phim Nhật】", "[Review Phim]", "Review Phim Nhật -", "Japanese Movie Review -"
   let name = head.replace(/^【[^】]*】\s*/, '')
@@ -116,8 +122,11 @@ let added = 0
 for (const c of CH) {
   const name = c.name || c.id // tên kênh luôn lấy từ channels.json, không phụ thuộc phản hồi của YouTube
   channels.push({ id: c.id, name, country: c.country, type: c.type })
+  const skip = c.skip ? new RegExp(c.skip, 'i') : null // video không lấy của kênh này (vd clip "Khoảnh khắc nổi bật")
   if (channels.length > 1) await sleep(1200)
   let items, page = false
+  // Chạy tay: PAGE=<channelId,...> node scripts/fetch.mjs → đọc thêm trang kênh (30 video) để nạp sẵn video cũ hơn RSS
+  if (process.env.PAGE?.split(',').includes(c.id)) try { const p = await fromPage(c.id); for (const it of p) if (!byId.has(it.id) && !skip?.test(it.title)) byId.set(it.id, { id: it.id, title: it.title, ...clean(it.title), ch: c.id, pub: it.pub, country: country(it.title, c.country), kind: c.type || 'nguoi' }) } catch {}
   try { items = await fromRss(c.id) } catch (e1) {
     try { items = await fromPage(c.id); usedPage.push(name); page = true } catch (e2) {
       console.log(`::warning::Không lấy được video kênh ${name}: ${e1.message}; ${e2.message}`)
@@ -126,6 +135,7 @@ for (const c of CH) {
     }
   }
   for (const it of items) {
+    if (skip?.test(it.title)) continue
     if (byId.has(it.id)) { const o = byId.get(it.id); if (it.title && !page && it.title !== o.title) Object.assign(o, { title: it.title, ...clean(it.title) }); o.kind ??= c.type || 'nguoi'; continue }
     if (it.short ?? await isShort(it.id)) continue
     byId.set(it.id, { id: it.id, title: it.title, ...clean(it.title), ch: c.id, pub: it.pub, country: country(it.title, c.country), kind: kind(it.title + ' ' + it.desc, c.type) })

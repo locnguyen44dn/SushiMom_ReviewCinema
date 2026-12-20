@@ -131,5 +131,13 @@
     "url": "https://www.youtube.com/@LanOctReview",
     "country": "khac",
     "type": "nguoi"
+  },
+  {
+    "id": "UCott96qGP5ADmsB_yNQMvDA",
+    "name": "Muse Việt Nam",
+    "url": "https://www.youtube.com/@MuseVi%E1%BB%87tNam",
+    "country": "nhat",
+    "type": "hoathinh",
+    "skip": "khoảnh khắc nổi bật|#shorts|trailer|\\bPV\\b"
   }
 ]

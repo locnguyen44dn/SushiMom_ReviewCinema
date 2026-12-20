@@ -1,16 +1,20 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Player from './Player'
 import Greeting from './Greeting'
-import ChannelPicker from './ChannelPicker'
+import Picker, { type Item } from './Picker'
+import { GENRES, genresOf, norm } from './filters'
 import { login, logout, toggle, useAuth, useStore, warmUp } from './store'
 
 export type Video = { id: string; title: string; name: string; eps?: string; ch: string; pub: string; country: 'han' | 'trung' | 'khac'; kind?: 'nguoi' | 'ai' }
+type Row = Video & { k: 'nguoi' | 'ai'; s: string; g: string[] }
 type Data = { updated: string; channels: { id: string; name: string; country?: string; type?: string }[]; videos: Video[] }
 type Tab = 'new' | 'cont' | 'saved' | 'watched'
 
-const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase()
-const COUNTRIES = [['all', 'Tất cả'], ['han', '🇰🇷 Hàn'], ['trung', '🇨🇳 Trung'], ['khac', '🌏 Khác']] as const
+const KINDS = [['nguoi', '🎬', 'Người đóng'], ['ai', '🤖', 'Phim AI']] as const
+const COUNTRIES = [['han', '🇰🇷', 'Hàn'], ['trung', '🇨🇳', 'Trung'], ['khac', '🌏', 'Khác']] as const
+const FLAG: Record<string, string> = { han: '🇰🇷', trung: '🇨🇳', khac: '🌏' }
 const SORTS = [['new', '↓ Mới nhất'], ['old', '↑ Cũ nhất'], ['channel', '📺 Theo kênh'], ['random', '🎲 Ngẫu nhiên']] as const
+const TABS: [Tab, string][] = [['new', 'Trang chủ'], ['cont', 'Xem tiếp'], ['saved', 'Xem sau'], ['watched', 'Đã xem']]
 // Xáo trộn cố định theo "seed" để danh sách không nhảy lung tung mỗi lần vẽ lại
 function shuffle<T>(arr: T[], seed: number) {
   const a = arr.slice()
@@ -19,8 +23,11 @@ function shuffle<T>(arr: T[], seed: number) {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] }
   return a
 }
-const KINDS = [['all', 'Tất cả'], ['nguoi', '🎬 Người đóng'], ['ai', '🤖 Phim AI']] as const
-const TABS: [Tab, string][] = [['new', 'Trang chủ'], ['cont', 'Xem tiếp'], ['saved', 'Xem sau'], ['watched', 'Đã xem']]
+// State có lưu vào localStorage (giữ lựa chọn lọc khi mở lại app)
+function useSaved(key: string, def: string) {
+  const [v, setV] = useState(() => localStorage.getItem(key) || def)
+  return [v, (x: string) => { setV(x); localStorage.setItem(key, x) }] as const
+}
 
 function ago(iso: string) {
   const m = (Date.now() - Date.parse(iso)) / 60000
@@ -34,18 +41,19 @@ export default function App({ tv }: { tv: boolean }) {
   const [data, setData] = useState<Data | null>(null)
   const [error, setError] = useState(false)
   const [tab, setTab] = useState<Tab>('new')
-  const [country, setCountry] = useState('all')
-  const [kind, setKindState] = useState(() => localStorage.getItem('pce-kind') || 'all')
-  const setKind = (k: string) => { setKindState(k); localStorage.setItem('pce-kind', k) }
+  const [kind, setKind] = useSaved('pce-kind', 'all')
+  const [country, setCountry] = useSaved('pce-country', 'all')
+  const [genre, setGenre] = useSaved('pce-genre', 'all')
+  const [sort, setSort] = useSaved('pce-sort', 'new')
   const [ch, setCh] = useState('all')
   const [q, setQ] = useState('')
   const [playing, setPlaying] = useState<Video | null>(null)
   const [showSync, setShowSync] = useState(false)
-  const [showCh, setShowCh] = useState(false)
-  const [sort, setSortState] = useState(() => localStorage.getItem('pce-sort') || 'new')
-  const setSort = (v: string) => { setSortState(v); localStorage.setItem('pce-sort', v) }
+  const [picker, setPicker] = useState<'' | 'ch' | 'genre'>('')
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1e9))
   const [limit, setLimit] = useState(48)
+  const [hideBar, setHideBar] = useState(false)
+  const headRef = useRef<HTMLElement>(null)
   const st = useStore()
   const auth = useAuth()
 
@@ -64,28 +72,58 @@ export default function App({ tv }: { tv: boolean }) {
   const open = (v: Video) => { if (!playing) history.pushState({ p: 1 }, ''); setPlaying(v) }
   const close = () => history.back()
 
+  // Cuộn xuống thì ẩn thanh trên cho rộng chỗ xem, cuộn lên thì hiện lại (không áp dụng trên TV)
+  useEffect(() => {
+    if (tv) return
+    let last = scrollY
+    const on = () => {
+      const y = scrollY, d = y - last
+      if (y < 80) setHideBar(false)
+      else if (Math.abs(d) > 10) setHideBar(d > 0)
+      else return
+      last = y
+    }
+    addEventListener('scroll', on, { passive: true })
+    return () => removeEventListener('scroll', on)
+  }, [tv])
+
   const chName = useMemo(() => Object.fromEntries((data?.channels ?? []).map(c => [c.id, c.name])), [data])
 
-  const list = useMemo(() => {
-    if (!data) return []
-    let vs = data.videos
+  // Chuẩn hoá 1 lần: chuỗi tìm kiếm (tiêu đề + tên kênh, bỏ dấu) và thể loại của từng video
+  const rows = useMemo<Row[]>(() => (data?.videos ?? []).map(v => {
+    const t = norm(v.title)
+    return { ...v, k: v.kind ?? 'nguoi', s: t + ' ' + norm(chName[v.ch] ?? ''), g: genresOf(t) }
+  }), [data, chName])
+
+  // Lọc + đếm số phim cho từng lựa chọn (đếm theo các bộ lọc còn lại) trong một lượt duyệt
+  const { list, cnt } = useMemo(() => {
+    let vs = rows
     if (tab === 'cont') vs = vs.filter(v => st.prog[v.id] && !st.watched[v.id]).sort((a, b) => st.prog[b.id].at - st.prog[a.id].at)
     if (tab === 'saved') vs = vs.filter(v => st.saved[v.id]).sort((a, b) => st.saved[b.id] - st.saved[a.id])
     if (tab === 'watched') vs = vs.filter(v => st.watched[v.id]).sort((a, b) => st.watched[b.id] - st.watched[a.id])
-    if (kind !== 'all') vs = vs.filter(v => (v.kind ?? 'nguoi') === kind)
-    if (country !== 'all') vs = vs.filter(v => v.country === country)
-    if (ch !== 'all') vs = vs.filter(v => v.ch === ch)
     const nq = norm(q.trim())
-    if (nq) vs = vs.filter(v => norm(v.title).includes(nq))
-    if (tab === 'new') {
-      if (sort === 'old') vs = vs.slice().reverse()
-      else if (sort === 'channel') vs = vs.slice().sort((a, b) => (chName[a.ch] ?? '').localeCompare(chName[b.ch] ?? '', 'vi') || b.pub.localeCompare(a.pub))
-      else if (sort === 'random') vs = shuffle(vs, seed)
+    if (nq) vs = vs.filter(v => nq.split(/\s+/).every(w => v.s.includes(w)))
+    const cnt = { kind: {} as Record<string, number>, country: {} as Record<string, number>, genre: {} as Record<string, number>, ch: {} as Record<string, number>, genreAll: 0, chAll: 0 }
+    const inc = (m: Record<string, number>, k: string) => { m[k] = (m[k] ?? 0) + 1 }
+    let out: Row[] = []
+    for (const v of vs) {
+      const K = kind === 'all' || v.k === kind, C = country === 'all' || v.country === country
+      const G = genre === 'all' || v.g.includes(genre), H = ch === 'all' || v.ch === ch
+      if (C && G && H) inc(cnt.kind, v.k)
+      if (K && G && H) inc(cnt.country, v.country)
+      if (K && C && H) { cnt.genreAll++; for (const g of v.g) inc(cnt.genre, g) }
+      if (K && C && G) { cnt.chAll++; inc(cnt.ch, v.ch) }
+      if (K && C && G && H) out.push(v)
     }
-    return vs
-  }, [data, tab, kind, country, ch, q, st, sort, seed, chName])
+    if (tab === 'new') {
+      if (sort === 'old') out = out.reverse()
+      else if (sort === 'channel') out.sort((a, b) => (chName[a.ch] ?? '').localeCompare(chName[b.ch] ?? '', 'vi') || b.pub.localeCompare(a.pub))
+      else if (sort === 'random') out = shuffle(out, seed)
+    }
+    return { list: out, cnt }
+  }, [rows, tab, kind, country, genre, ch, q, st, sort, seed, chName])
 
-  useEffect(() => setLimit(48), [tab, kind, country, ch, q, sort, seed])
+  useEffect(() => setLimit(48), [tab, kind, country, genre, ch, q, sort, seed])
 
   const cont = useMemo(() => {
     if (!data) return null
@@ -96,16 +134,36 @@ export default function App({ tv }: { tv: boolean }) {
   const idx = playing ? list.findIndex(v => v.id === playing.id) : -1
   const next = idx >= 0 && idx < list.length - 1 ? () => setPlaying(list[idx + 1]) : undefined
 
-  const chip = (on: boolean) => `px-3.5 py-1.5 rounded-full text-sm whitespace-nowrap border transition ${on ? 'gold-bg border-gold font-semibold' : 'border-white/15 text-zinc-300 hover:bg-white/10'}`
+  const filtered = kind !== 'all' || country !== 'all' || genre !== 'all' || ch !== 'all' || !!q.trim()
+  const clearAll = () => { setKind('all'); setCountry('all'); setGenre('all'); setCh('all'); setQ('') }
+  const genreOf = GENRES.find(g => g.id === genre)
+  const tags = [
+    kind !== 'all' && KINDS.find(k => k[0] === kind)?.slice(1).join(' '),
+    country !== 'all' && COUNTRIES.find(c => c[0] === country)?.slice(1).join(' '),
+    genreOf && `${genreOf.icon} ${genreOf.label}`,
+    ch !== 'all' && `📺 ${chName[ch] ?? 'Kênh'}`,
+    q.trim() && `“${q.trim()}”`,
+  ].filter(Boolean) as string[]
+
+  const chip = (on: boolean, n?: number) => `shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm whitespace-nowrap border transition ${on ? 'gold-bg border-gold font-semibold' : 'border-white/15 text-zinc-300 hover:bg-white/10'}${n === 0 && !on ? ' opacity-40' : ''}`
+  const num = (n = 0) => <span className="text-[11px] tabular-nums opacity-60">{n}</span>
+  const sep = <span className="w-px bg-white/10 mx-0.5 shrink-0" />
+
+  const chItems: Item[] = (data?.channels ?? []).map(c => ({ id: c.id, label: c.name, icon: FLAG[c.country ?? ''] ?? '🎬', count: cnt.ch[c.id] ?? 0, sub: c.type === 'ai' ? '🤖 Phim AI' : undefined }))
+  const genreItems: Item[] = GENRES.map(g => ({ ...g, count: cnt.genre[g.id] ?? 0 }))
 
   return (
     <div className="min-h-screen pb-16">
-      <header className="sticky top-0 z-20 bg-night/90 backdrop-blur border-b border-gold/15">
-        <div className="max-w-7xl mx-auto px-4 pt-3 pb-2 space-y-3">
+      <header ref={headRef} style={{ top: hideBar ? -((headRef.current?.offsetHeight ?? 200) + 2) : 0 }}
+        className="sticky z-20 bg-night/90 backdrop-blur border-b border-gold/15 transition-[top] duration-300">
+        <div className="max-w-7xl mx-auto px-4 pt-3 pb-2.5 space-y-2.5">
           <div className="flex items-center gap-3">
             <h1 className="flex items-center gap-2.5 shrink-0" title="Rạp 0512 · Phòng chiếu riêng của Hêu"><img src="./icon-192.png" alt="" className="w-9 h-9 rounded-[10px] shadow-lg shadow-black/40" /><span className="wm text-[28px]"><span className="rap gold-text">RẠP</span><span className="num gold-text">0512</span></span></h1>
-            <input value={q} onChange={e => setQ(e.target.value)} placeholder="Tìm phim… (gõ không dấu cũng được)"
-              className="flex-1 min-w-0 bg-white/10 rounded-xl px-3 py-2 text-sm outline-none focus:bg-white/15" />
+            <div className="relative flex-1 min-w-0">
+              <input value={q} onChange={e => setQ(e.target.value)} placeholder="Tìm phim, tên kênh…"
+                className="w-full bg-white/10 rounded-xl pl-3 pr-8 py-2 text-sm outline-none focus:bg-white/15" />
+              {q && <button onClick={() => setQ('')} className="absolute right-1 top-1/2 -translate-y-1/2 px-2 py-1 text-zinc-400 hover:text-white" title="Xoá">✕</button>}
+            </div>
             <button onClick={() => setShowSync(true)} className="p-2 rounded-xl hover:bg-white/10" title="Đăng nhập để đồng bộ">
               {auth.status === 'ok' ? '👤' : auth.status === 'denied' ? '⚠️' : '🔑'}
             </button>
@@ -113,24 +171,27 @@ export default function App({ tv }: { tv: boolean }) {
           <nav className="flex gap-1 overflow-x-auto no-scrollbar">
             {TABS.map(([k, label]) => (
               <button key={k} onClick={() => setTab(k)}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium ${tab === k ? 'bg-velvet text-gold-soft ring-1 ring-gold/40' : 'text-zinc-300 hover:bg-white/10'}`}>{label}</button>
+                className={`shrink-0 px-3 py-1.5 rounded-lg text-sm font-medium ${tab === k ? 'bg-velvet text-gold-soft ring-1 ring-gold/40' : 'text-zinc-300 hover:bg-white/10'}`}>{label}</button>
             ))}
           </nav>
-          <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-white/5 max-w-md">
-            {KINDS.map(([k, label]) => (
-              <button key={k} onClick={() => setKind(k)}
-                className={`py-1.5 rounded-lg text-sm font-medium whitespace-nowrap ${kind === k ? 'gold-bg font-semibold' : 'text-zinc-300 hover:bg-white/10'}`}>{label}</button>
+          {/* Một hàng lọc duy nhất: bấm để chọn, bấm lại để bỏ chọn */}
+          <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4">
+            {KINDS.map(([k, i, label]) => (
+              <button key={k} className={chip(kind === k, cnt.kind[k])} onClick={() => setKind(kind === k ? 'all' : k)}>{i} {label} {num(cnt.kind[k])}</button>
             ))}
-          </div>
-          <div className="flex gap-2 overflow-x-auto no-scrollbar">
-            {COUNTRIES.map(([k, label]) => <button key={k} className={chip(country === k)} onClick={() => setCountry(k)}>{label}</button>)}
-            <span className="w-px bg-white/10 mx-1 shrink-0" />
-            <button className={chip(ch !== 'all') + ' inline-flex items-center gap-1.5 max-w-[60vw]'} onClick={() => setShowCh(true)}>
-              <span className="truncate">📺 {ch === 'all' ? 'Mọi kênh' : chName[ch] ?? 'Kênh'}</span><span className="text-xs opacity-70">▾</span>
+            {sep}
+            {COUNTRIES.map(([k, i, label]) => (
+              <button key={k} className={chip(country === k, cnt.country[k])} onClick={() => setCountry(country === k ? 'all' : k)}>{i} {label} {num(cnt.country[k])}</button>
+            ))}
+            {sep}
+            <button className={chip(genre !== 'all') + ' max-w-[60vw]'} onClick={() => setPicker('genre')}>
+              <span className="truncate">{genreOf ? `${genreOf.icon} ${genreOf.label}` : '🏷️ Thể loại'}</span><span className="text-xs opacity-70">▾</span>
             </button>
-            {ch !== 'all' && <button className={chip(false) + ' px-2.5'} onClick={() => setCh('all')} title="Bỏ lọc kênh">✕</button>}
+            <button className={chip(ch !== 'all') + ' max-w-[60vw]'} onClick={() => setPicker('ch')}>
+              <span className="truncate">📺 {ch === 'all' ? 'Kênh' : chName[ch] ?? 'Kênh'}</span><span className="text-xs opacity-70">▾</span>
+            </button>
             {tab === 'new' && <>
-              <span className="w-px bg-white/10 mx-1 shrink-0" />
+              {sep}
               <label className="relative inline-flex shrink-0" title="Sắp xếp">
                 <select value={sort} onChange={e => setSort(e.target.value)} aria-label="Sắp xếp"
                   className={chip(sort !== 'new') + ' appearance-none pr-7 cursor-pointer outline-none [&_option]:bg-white [&_option]:text-black'}>
@@ -145,13 +206,21 @@ export default function App({ tv }: { tv: boolean }) {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 pt-4">
+        {data && filtered && (
+          <div className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm">
+            <span className="text-zinc-300"><b className="text-gold-soft tabular-nums">{list.length}</b> phim</span>
+            {tags.map(t => <span key={t} className="px-2 py-0.5 rounded-md bg-white/5 text-zinc-400 text-xs truncate max-w-[70vw]">{t}</span>)}
+            <button onClick={clearAll} className="ml-auto px-3 py-1 rounded-lg text-gold-soft hover:bg-white/10">✕ Xoá lọc</button>
+          </div>
+        )}
         {data && tab === 'new' && !q.trim() && <Greeting cont={cont} onOpen={open} />}
         {error && <p className="text-center text-zinc-400 py-20">Không tải được dữ liệu. Thử tải lại trang nhé.</p>}
         {!data && !error && <p className="text-center text-zinc-400 py-20">Đang tải…</p>}
         {data && list.length === 0 && (
-          <p className="text-center text-zinc-400 py-20">
-            {tab === 'cont' ? 'Chưa có phim nào đang xem dở.' : tab === 'saved' ? 'Chưa lưu phim nào. Bấm ☆ để lưu xem sau.' : tab === 'watched' ? 'Chưa đánh dấu phim nào.' : 'Không tìm thấy phim phù hợp.'}
-          </p>
+          <div className="text-center text-zinc-400 py-20 space-y-4">
+            <p>{filtered ? 'Không có phim nào khớp bộ lọc này.' : tab === 'cont' ? 'Chưa có phim nào đang xem dở.' : tab === 'saved' ? 'Chưa lưu phim nào. Bấm ☆ để lưu xem sau.' : tab === 'watched' ? 'Chưa đánh dấu phim nào.' : 'Chưa có phim.'}</p>
+            {filtered && <button onClick={clearAll} className="px-5 py-2.5 rounded-xl gold-bg font-semibold">Xoá lọc</button>}
+          </div>
         )}
         <div className={`grid gap-x-4 gap-y-6 ${tv ? 'grid-cols-4' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'}`}>
           {list.slice(0, limit).map(v => {
@@ -190,10 +259,10 @@ export default function App({ tv }: { tv: boolean }) {
 
       {playing && <Player v={playing} chName={chName[playing.ch]} onClose={close} onNext={next} />}
       {showSync && <SyncDialog onClose={() => setShowSync(false)} />}
-      {showCh && data && (
-        <ChannelPicker channels={data.channels} value={ch} onChange={setCh} onClose={() => setShowCh(false)}
-          videos={data.videos.filter(v => (kind === 'all' || (v.kind ?? 'nguoi') === kind) && (country === 'all' || v.country === country))} />
-      )}
+      {picker === 'ch' && <Picker title="Chọn kênh" value={ch} onChange={setCh} onClose={() => setPicker('')} sortByCount
+        all={{ id: 'all', label: 'Mọi kênh', icon: '📺', count: cnt.chAll }} items={chItems} />}
+      {picker === 'genre' && <Picker title="Chọn thể loại" value={genre} onChange={setGenre} onClose={() => setPicker('')}
+        all={{ id: 'all', label: 'Mọi thể loại', icon: '🏷️', count: cnt.genreAll }} items={genreItems} />}
     </div>
   )
 }

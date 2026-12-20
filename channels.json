@@ -140,5 +140,13 @@
     "type": "hoathinh",
     "skip": "khoảnh khắc nổi bật|#shorts|trailer|teaser|preview|\\bPV\\b",
     "playlists": 15
+  },
+  {
+    "id": "UCIjamj1yogzhjIpSPLV-zMw",
+    "name": "Gấu Xàm",
+    "url": "https://www.youtube.com/@GauXamAnime",
+    "country": "nhat",
+    "type": "hoathinh",
+    "skip": "#shorts"
   }
 ]

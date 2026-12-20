@@ -15,7 +15,11 @@ const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ
 const pick = (x, re) => (x.match(re) || [])[1]
 
 // "[Review Phim] Tên | Tóm Tắt Phim Hàn" → { name, eps }
-function clean(title) {
+// Tên viết IN HOA toàn bộ → Viết Hoa Chữ Cái Đầu cho dễ đọc
+const tidy = n => n.length > 12 && !/[\u0334-\u0338]/.test(n) && n === n.toLocaleUpperCase('vi') && /\p{L}{3}/u.test(n)
+  ? n.toLocaleLowerCase('vi').replace(/(^|[\s(“"'-])(\p{L})/gu, (_, a, b) => a + b.toLocaleUpperCase('vi')) : n
+function clean(title) { const r = clean0(title); return { ...r, name: tidy(r.name) } }
+function clean0(title) {
   // Anime: "Tên Anime - Mùa 2 - Tập 08 [Việt sub]" → name "Tên Anime - Mùa 2", eps "Tập 08"
   const t0 = title.replace(/\s*[\[【(](việt ?sub|vietsub|lồng tiếng|thuyết minh)[\]】)]\s*/gi, ' ').trim()
   const ep = t0.match(/^(.+?)\s+[-–]\s+tập\s*(\d+|ova|sp|đặc biệt)\s*$/i)

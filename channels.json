@@ -1,11 +1,11 @@
 [
-  {"id": "UCI3t1pkALXSXW1sSqP_ycBQ", "url": "https://www.youtube.com/@meoreviewphimhay", "country": "han", "type": "nguoi"},
-  {"id": "UCAJ9i1NhhlnosAGu7QcBEtw", "url": "https://www.youtube.com/@PhêPhim", "country": "khac", "type": "nguoi"},
-  {"id": "UC475tLo6Mop8IYXgvdnJy8w", "url": "https://www.youtube.com/@Reviewphim19", "country": "trung", "type": "ai"},
-  {"id": "UCIkUzV5bIaWAKH-uhL7LLNw", "url": "https://www.youtube.com/channel/UCIkUzV5bIaWAKH-uhL7LLNw", "country": "han", "type": "nguoi"},
-  {"id": "UCZRIsekcc1PgkLU_wdAi1mQ", "url": "https://www.youtube.com/@Cúckickreview", "country": "han", "type": "nguoi"},
-  {"id": "UC2mEy-5Zis1vu-vLb4V9szA", "url": "https://www.youtube.com/channel/UC2mEy-5Zis1vu-vLb4V9szA", "country": "trung", "type": "nguoi"},
-  {"id": "UCS5kKwC1p0hbTgZnoq2oxyA", "url": "https://www.youtube.com/channel/UCS5kKwC1p0hbTgZnoq2oxyA", "country": "trung", "type": "ai"},
-  {"id": "UCDp3aACRDDd_iOggZbPduVw", "url": "https://www.youtube.com/@TiênLinhReviewPhim", "country": "trung", "type": "ai"},
-  {"id": "UCEluJPWW95Kt6aQgs7VKo7Q", "url": "https://www.youtube.com/channel/UCEluJPWW95Kt6aQgs7VKo7Q", "country": "trung", "type": "ai"}
+  {"id": "UCI3t1pkALXSXW1sSqP_ycBQ", "name": "Mèo Review Phim", "url": "https://www.youtube.com/@meoreviewphimhay", "country": "han", "type": "nguoi"},
+  {"id": "UCAJ9i1NhhlnosAGu7QcBEtw", "name": "Phê Phim", "url": "https://www.youtube.com/@PhêPhim", "country": "khac", "type": "nguoi"},
+  {"id": "UC475tLo6Mop8IYXgvdnJy8w", "name": "Phim Ngôn Tình Tv", "url": "https://www.youtube.com/@Reviewphim19", "country": "trung", "type": "ai"},
+  {"id": "UCIkUzV5bIaWAKH-uhL7LLNw", "name": "Chạn Vương Review", "url": "https://www.youtube.com/channel/UCIkUzV5bIaWAKH-uhL7LLNw", "country": "han", "type": "nguoi"},
+  {"id": "UCZRIsekcc1PgkLU_wdAi1mQ", "name": "Cúc kick review", "url": "https://www.youtube.com/@Cúckickreview", "country": "han", "type": "nguoi"},
+  {"id": "UC2mEy-5Zis1vu-vLb4V9szA", "name": "Tiểu Ái Review", "url": "https://www.youtube.com/channel/UC2mEy-5Zis1vu-vLb4V9szA", "country": "trung", "type": "nguoi"},
+  {"id": "UCS5kKwC1p0hbTgZnoq2oxyA", "name": "Tôi Review Phim", "url": "https://www.youtube.com/channel/UCS5kKwC1p0hbTgZnoq2oxyA", "country": "trung", "type": "ai"},
+  {"id": "UCDp3aACRDDd_iOggZbPduVw", "name": "Tiên Linh Review Phim", "url": "https://www.youtube.com/@TiênLinhReviewPhim", "country": "trung", "type": "ai"},
+  {"id": "UCEluJPWW95Kt6aQgs7VKo7Q", "name": "Thái Tử Review Phim Cổ Trang", "url": "https://www.youtube.com/channel/UCEluJPWW95Kt6aQgs7VKo7Q", "country": "trung", "type": "ai"}
 ]

@@ -42,26 +42,85 @@ function kind(text, def) {
   return /(tao bang ai|tao boi ai|#phimai\b|#ai\b|\bai generated\b)/.test(norm(text)) ? 'ai' : (def || 'nguoi')
 }
 
+// YouTube đôi khi trả 503/429 cho RSS (nhất là từ IP máy chủ như GitHub Actions).
+// Nguồn chính: RSS (có ngày đăng chính xác, mô tả). Thử lại 3 lần với thời gian chờ tăng dần.
+// Nguồn dự phòng: trang /videos của kênh (không có Shorts; ngày đăng ước lượng từ "x giờ trước").
+const sleep = ms => new Promise(r => setTimeout(r, ms))
+const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
+
+async function fromRss(id) {
+  let last
+  for (let i = 0; i < 3; i++) {
+    if (i) await sleep(2000 * 2 ** (i - 1) + Math.random() * 1000)
+    try {
+      const r = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${id}`, { headers: { 'accept-language': 'vi' } })
+      const xml = await r.text()
+      if (r.ok && xml.includes('<yt:channelId>')) {
+        return xml.split('<entry>').slice(1).map(e => ({
+          id: pick(e, /<yt:videoId>(.*?)<\/yt:videoId>/),
+          title: dec(pick(e, /<media:title>(.*?)<\/media:title>/) || ''),
+          pub: pick(e, /<published>(.*?)<\/published>/),
+          desc: pick(e, /<media:description>([\s\S]*?)<\/media:description>/) || '',
+          short: e.includes('/shorts/') ? true : undefined, // undefined = cần kiểm tra thêm
+        })).filter(x => x.id)
+      }
+      last = `HTTP ${r.status}`
+    } catch (e) { last = e.message }
+  }
+  throw new Error(`RSS ${last}`)
+}
+
+const UNIT = { second: 1e3, minute: 6e4, hour: 36e5, day: 864e5, week: 6048e5, month: 2592e6, year: 31536e6 }
+const fromAgo = t => { const m = (t || '').match(/(\d+)\s+(second|minute|hour|day|week|month|year)/); return new Date(Date.now() - (m ? +m[1] * UNIT[m[2]] : 0)).toISOString() }
+
+async function fromPage(id) {
+  const r = await fetch(`https://www.youtube.com/channel/${id}/videos?hl=en&gl=US`, { headers: { 'user-agent': UA, 'accept-language': 'en-US,en;q=0.9' } })
+  const html = await r.text()
+  const m = html.match(/var ytInitialData = (\{.*?\});<\/script>/s)
+  if (!r.ok || !m) throw new Error(`trang kênh HTTP ${r.status}`)
+  const items = []
+  const walk = o => {
+    if (!o || typeof o !== 'object') return
+    const v = o.videoRenderer // cấu trúc cũ
+    if (v?.videoId) {
+      items.push({ id: v.videoId, title: v.title?.runs?.map(x => x.text).join('') ?? v.title?.simpleText ?? '', pub: fromAgo(v.publishedTimeText?.simpleText), desc: '', short: false })
+      return
+    }
+    const l = o.lockupViewModel // cấu trúc mới (2025+)
+    if (l?.contentId && l.contentType === 'LOCKUP_CONTENT_TYPE_VIDEO') {
+      const md = l.metadata?.lockupMetadataViewModel
+      const parts = (md?.metadata?.contentMetadataViewModel?.metadataRows ?? []).flatMap(r => r.metadataParts ?? [])
+      const when = parts.map(x => x.accessibilityLabel || x.text?.content || '').find(t => /\bago\b/.test(t))
+      items.push({ id: l.contentId, title: md?.title?.content ?? '', pub: fromAgo(when), desc: '', short: false })
+      return
+    }
+    for (const k in o) walk(o[k])
+  }
+  walk(JSON.parse(m[1]))
+  if (!items.length) throw new Error('trang kênh không có video')
+  return items.slice(0, 30)
+}
+
 const channels = []
+const failed = [], usedPage = []
 let added = 0
 for (const c of CH) {
-  try {
-    const xml = await (await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${c.id}`)).text()
-    const name = dec(pick(xml, /<title>(.*?)<\/title>/) || c.id)
-    channels.push({ id: c.id, name, country: c.country, type: c.type })
-    for (const e of xml.split('<entry>').slice(1)) {
-      const id = pick(e, /<yt:videoId>(.*?)<\/yt:videoId>/)
-      if (!id) continue
-      const title = dec(pick(e, /<media:title>(.*?)<\/media:title>/) || '')
-      if (byId.has(id)) { const o = byId.get(id); o.title = title; o.kind ??= c.type || 'nguoi'; continue }
-      if (e.includes('/shorts/') || await isShort(id)) continue
-      byId.set(id, { id, title, ...clean(title), ch: c.id, pub: pick(e, /<published>(.*?)<\/published>/), country: country(title, c.country), kind: kind(title + ' ' + (pick(e, /<media:description>([\s\S]*?)<\/media:description>/) || ''), c.type) })
-      added++
+  const name = c.name || c.id // tên kênh luôn lấy từ channels.json, không phụ thuộc phản hồi của YouTube
+  channels.push({ id: c.id, name, country: c.country, type: c.type })
+  if (channels.length > 1) await sleep(1200)
+  let items
+  try { items = await fromRss(c.id) } catch (e1) {
+    try { items = await fromPage(c.id); usedPage.push(name) } catch (e2) {
+      console.log(`::warning::Không lấy được video kênh ${name}: ${e1.message}; ${e2.message}`)
+      failed.push(name)
+      continue
     }
-  } catch (err) {
-    console.error(`Lỗi kênh ${c.id}:`, err.message)
-    const prev = old.channels?.find(x => x.id === c.id)
-    if (prev) channels.push(prev)
+  }
+  for (const it of items) {
+    if (byId.has(it.id)) { const o = byId.get(it.id); if (it.title) o.title = it.title; o.kind ??= c.type || 'nguoi'; continue }
+    if (it.short ?? await isShort(it.id)) continue
+    byId.set(it.id, { id: it.id, title: it.title, ...clean(it.title), ch: c.id, pub: it.pub, country: country(it.title, c.country), kind: kind(it.title + ' ' + it.desc, c.type) })
+    added++
   }
 }
 
@@ -71,4 +130,6 @@ for (const v of byId.values()) if (defCountry[v.ch]) v.country = country(v.title
 
 const videos = [...byId.values()].sort((a, b) => b.pub.localeCompare(a.pub)).slice(0, MAX)
 await fs.writeFile(OUT, JSON.stringify({ updated: new Date().toISOString(), channels, videos }))
-console.log(`+${added} video mới, tổng ${videos.length}`)
+console.log(`+${added} video mới, tổng ${videos.length}`
+  + (usedPage.length ? ` · ${usedPage.length} kênh lấy từ trang kênh (RSS lỗi): ${usedPage.join(', ')}` : '')
+  + (failed.length ? ` · lỗi ${failed.length} kênh: ${failed.join(', ')}` : ' · đủ tất cả kênh'))

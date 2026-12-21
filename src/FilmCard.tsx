@@ -1,6 +1,6 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import type { Video } from './App'
-import { toggle, type St } from './store'
+import { dropFollow, toggle, type St } from './store'
 import { fresh, partLabel, subtitle, target, type Group } from './groups'
 
 export function ago(iso: string) {
@@ -10,14 +10,17 @@ export function ago(iso: string) {
   if (m < 43200) return `${Math.round(m / 1440)} ngày trước`
   return new Date(iso).toLocaleDateString('vi-VN')
 }
-const thumb = (id: string) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`
+// TV / màn hình lớn: ảnh 480px (hqdefault, cắt viền đen bằng object-cover); điện thoại: ảnh 320px cho nhẹ
+const BIG = typeof window !== 'undefined' && (document.documentElement.classList.contains('tv') || matchMedia('(min-width: 1024px)').matches || devicePixelRatio >= 2.5)
+const thumb = (id: string) => `https://i.ytimg.com/vi/${id}/${BIG ? 'hqdefault' : 'mqdefault'}.jpg`
 const badge = 'text-[11px] font-semibold rounded px-1.5 py-0.5'
 
 // Thẻ phim: 1 thẻ cho cả bộ. Có nhiều video thì thẻ xếp chồng + nút "📚 n phần"
-export function FilmCard({ g, st, chName, onPlay, onParts }: {
-  g: Group; st: St; chName: Record<string, string>; onPlay: (v: Video) => void; onParts: (g: Group) => void
+export function FilmCard({ g, st, chName, onPlay, onParts, onRemove }: {
+  g: Group; st: St; chName: Record<string, string>; onPlay: (v: Video) => void; onParts: (g: Group) => void; onRemove?: () => void
 }) {
   const v = target(g, st)
+  const [gone, setGone] = useState('') // video đã bị xoá trên YouTube (ảnh trả về là ảnh xám 120px)
   const multi = g.all.length > 1, parts = g.main.length
   const done = g.main.filter(x => st.watched[x.id]).length
   const touched = g.all.some(x => st.watched[x.id] || st.prog[x.id])
@@ -27,6 +30,7 @@ export function FilmCard({ g, st, chName, onPlay, onParts }: {
   const saved = g.all.filter(x => st.saved[x.id])
   const save = () => saved.length ? saved.forEach(x => toggle('saved', x.id)) : toggle('saved', v.id)
   const label = partLabel(g, v)
+  if (gone === v.id) return null
   return (
     <article className="group">
       <button onClick={() => onPlay(v)} className="block w-full text-left rounded-xl">
@@ -36,7 +40,7 @@ export function FilmCard({ g, st, chName, onPlay, onParts }: {
             <div className="absolute inset-x-2.5 -top-1.25 h-6 rounded-t-xl bg-gold/30 border border-gold/30" />
           </>}
           <div className="relative aspect-video rounded-xl overflow-hidden bg-zinc-800 shadow-lg shadow-black/40">
-            <img src={thumb(v.id)} alt="" loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition" />
+            <img src={thumb(v.id)} alt="" loading="lazy" onLoad={e => e.currentTarget.naturalWidth <= 120 && setGone(v.id)} className="w-full h-full object-cover group-hover:scale-105 transition" />
             {label && <span className={`${badge} absolute top-2 left-2 bg-black/75`}>{label}</span>}
             {v.kind === 'ai' && <span className={`${badge} absolute bottom-2 left-2 bg-violet-600/90`}>🤖 AI</span>}
             {nNew > 0
@@ -60,6 +64,7 @@ export function FilmCard({ g, st, chName, onPlay, onParts }: {
         <button onClick={save} className="shrink-0 text-base px-1.5 rounded hover:bg-white/10" title={multi ? 'Lưu cả bộ' : 'Xem sau'}>
           {saved.length ? <span className="text-amber-400">★</span> : '☆'}
         </button>
+        {onRemove && <button onClick={onRemove} className="shrink-0 px-1.5 rounded hover:bg-white/10 text-zinc-400" title="Bỏ khỏi Xem tiếp">✕</button>}
       </div>
     </article>
   )
@@ -162,10 +167,33 @@ export function FollowRow({ items, st, onPlay, onParts }: {
               <div className="flex items-center gap-2 text-xs">
                 <span className={`truncate flex-1 ${n > 0 ? 'text-gold-soft font-medium' : 'text-zinc-400'}`}>{status}{parts > 1 && <span className="text-zinc-500"> · {done}/{parts}</span>}</span>
                 <button onClick={() => onParts(g)} className="shrink-0 px-1.5 py-0.5 rounded hover:bg-white/10 text-zinc-300" title="Danh sách phần">📚</button>
+                <button onClick={() => dropFollow(g.key)} className="shrink-0 px-1.5 py-0.5 rounded hover:bg-white/10 text-zinc-500" title="Bỏ theo dõi">✕</button>
               </div>
             </div>
           )
         })}
+      </div>
+    </section>
+  )
+}
+
+// Một kệ phim: hàng ngang có tiêu đề + "Xem tất cả"
+export function Shelf({ title, items, st, chName, onPlay, onParts, onMore }: {
+  title: string; items: Group[]; st: St; chName: Record<string, string>; onPlay: (v: Video) => void; onParts: (g: Group) => void; onMore?: () => void
+}) {
+  if (!items.length) return null
+  return (
+    <section className="mb-7">
+      <div className="mb-2.5 flex items-baseline gap-3">
+        <h2 className="text-base sm:text-lg font-semibold">{title}</h2>
+        {onMore && <button onClick={onMore} className="ml-auto shrink-0 text-sm text-gold-soft px-2 py-0.5 rounded hover:bg-white/10">Xem tất cả ›</button>}
+      </div>
+      <div className="flex gap-4 overflow-x-auto no-scrollbar -mx-4 px-4 scroll-px-4 pb-1 snap-x">
+        {items.map(g => (
+          <div key={g.key} className="w-64 sm:w-72 shrink-0 snap-start">
+            <FilmCard g={g} st={st} chName={chName} onPlay={onPlay} onParts={onParts} />
+          </div>
+        ))}
       </div>
     </section>
   )

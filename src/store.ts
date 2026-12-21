@@ -4,10 +4,11 @@ import { useSyncExternalStore } from 'react'
 import { firebaseConfig } from './firebase-config'
 
 export type Prog = { t: number; d: number; at: number }
-export type St = { saved: Record<string, number>; watched: Record<string, number>; prog: Record<string, Prog>; u: number }
+// drop: bộ phim đã bấm "Bỏ theo dõi" (key nhóm → thời điểm); xem lại sau thời điểm đó thì bộ tự hiện lại
+export type St = { saved: Record<string, number>; watched: Record<string, number>; prog: Record<string, Prog>; drop: Record<string, number>; u: number }
 
 const KEY = 'pce-state', AUTH_KEY = 'pce-auth'
-const empty = (): St => ({ saved: {}, watched: {}, prog: {}, u: 0 })
+const empty = (): St => ({ saved: {}, watched: {}, prog: {}, drop: {}, u: 0 })
 let state: St = (() => { try { return { ...empty(), ...JSON.parse(localStorage.getItem(KEY) || '{}') } } catch { return empty() } })()
 const subs = new Set<() => void>()
 const emit = () => subs.forEach(f => f())
@@ -29,6 +30,17 @@ export function toggle(k: 'saved' | 'watched', id: string) {
 
 export function markWatched(id: string) {
   if (!state.watched[id]) commit({ ...state, watched: { ...state.watched, [id]: Date.now() }, u: Date.now() })
+}
+
+// Bỏ phim khỏi "Xem tiếp" (xoá tiến độ xem dở)
+export function clearProg(ids: string[]) {
+  const prog = { ...state.prog }
+  for (const id of ids) delete prog[id]
+  commit({ ...state, prog, u: Date.now() })
+}
+
+export function dropFollow(key: string) {
+  commit({ ...state, drop: { ...state.drop, [key]: Date.now() }, u: Date.now() })
 }
 
 export function setProg(id: string, t: number, d: number) {
@@ -61,7 +73,7 @@ function schedulePush() {
 function merge(a: St, b: St): St {
   const prog = { ...a.prog }
   for (const [k, v] of Object.entries(b.prog || {})) if (!prog[k] || prog[k].at < v.at) prog[k] = v
-  return { saved: { ...a.saved, ...b.saved }, watched: { ...a.watched, ...b.watched }, prog, u: Date.now() }
+  return { saved: { ...a.saved, ...b.saved }, watched: { ...a.watched, ...b.watched }, prog, drop: { ...a.drop, ...b.drop }, u: Date.now() }
 }
 
 type FB = { login: (e: string, p: string) => Promise<unknown>; logout: () => Promise<void> }

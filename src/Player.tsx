@@ -13,13 +13,14 @@ const loadApi = () => api ??= new Promise(res => {
   document.head.appendChild(s)
 })
 
-export default function Player({ v, chName, onClose, onNext, parts, onPick }: {
-  v: Video; chName: string; onClose: () => void; onNext?: () => void; parts?: Video[]; onPick?: (v: Video) => void
+export default function Player({ v, chName, onClose, onNext, nextName, parts, onPick }: {
+  v: Video; chName: string; onClose: () => void; onNext?: () => void; nextName?: string; parts?: Video[]; onPick?: (v: Video) => void
 }) {
   const box = useRef<HTMLDivElement>(null)
   const player = useRef<any>(null)
   const st = useStore()
   const [err, setErr] = useState(false)
+  const [cd, setCd] = useState<number | null>(null) // đếm ngược trước khi phát video tiếp theo
   const start = st.prog[v.id] && !st.watched[v.id] ? Math.max(0, st.prog[v.id].t - 3) : 0
   const nextRef = useRef(onNext)
   nextRef.current = onNext
@@ -27,16 +28,18 @@ export default function Player({ v, chName, onClose, onNext, parts, onPick }: {
   useEffect(() => {
     let dead = false, iv: ReturnType<typeof setInterval> | undefined
     setErr(false)
+    setCd(null)
     const el = document.createElement('div')
     box.current!.appendChild(el)
-    const save = () => { const p = player.current; if (p?.getCurrentTime) setProg(v.id, p.getCurrentTime(), p.getDuration()) }
+    // Xem được ≥ 90% coi như đã xem (video review thường có đoạn kết/quảng cáo cuối)
+    const save = () => { const p = player.current; if (!p?.getCurrentTime) return; const t = p.getCurrentTime(), d = p.getDuration(); setProg(v.id, t, d); if (d > 0 && t / d >= 0.9) markWatched(v.id) }
     loadApi().then(YT => {
       if (dead) return
       player.current = new YT.Player(el, {
         videoId: v.id, width: '100%', height: '100%',
         playerVars: { autoplay: 1, start, rel: 0, playsinline: 1 },
         events: {
-          onStateChange: (e: any) => { if (e.data === 0) { markWatched(v.id); nextRef.current?.() } },
+          onStateChange: (e: any) => { if (e.data === 0) { markWatched(v.id); if (nextRef.current) setCd(8) } },
           onError: () => setErr(true),
         },
       })
@@ -51,6 +54,13 @@ export default function Player({ v, chName, onClose, onNext, parts, onPick }: {
     }
   }, [v.id])
 
+  useEffect(() => {
+    if (cd == null) return
+    if (cd <= 0) { setCd(null); nextRef.current?.(); return }
+    const id = setTimeout(() => setCd(c => (c == null ? c : c - 1)), 1000)
+    return () => clearTimeout(id)
+  }, [cd])
+
   const t = Math.floor(player.current?.getCurrentTime?.() ?? start)
   const yt = `https://www.youtube.com/watch?v=${v.id}${t > 5 ? `&t=${t}s` : ''}`
   const btn = 'px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-sm font-medium whitespace-nowrap'
@@ -60,6 +70,16 @@ export default function Player({ v, chName, onClose, onNext, parts, onPick }: {
       <div className="w-full max-w-5xl mx-auto md:mt-6">
         <div className="relative aspect-video bg-black md:rounded-2xl overflow-hidden">
           <div ref={box} className="absolute inset-0" />
+          {cd != null && onNext && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center bg-black/80 backdrop-blur-sm">
+              <p className="text-sm text-zinc-300">Tiếp theo sau <b className="text-gold-soft text-lg tabular-nums">{cd}</b> giây</p>
+              {nextName && <p className="text-lg font-semibold max-w-xl line-clamp-2">{nextName}</p>}
+              <div className="flex gap-2">
+                <button autoFocus onClick={() => { setCd(null); onNext() }} className={btn + ' gold-bg'}>▶ Xem ngay</button>
+                <button onClick={() => setCd(null)} className={btn}>Huỷ</button>
+              </div>
+            </div>
+          )}
           {err && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center bg-zinc-900">
               <p>Video này không cho phát trong app.</p>

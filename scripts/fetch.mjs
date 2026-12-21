@@ -229,6 +229,22 @@ if (fixed) console.log(`Sửa ${fixed} tiêu đề bị dịch sang tiếng Anh`
 const skipOf = Object.fromEntries(CH.filter(c => c.skip).map(c => [c.id, new RegExp(c.skip, 'i')]))
 for (const [id, v] of byId) if (skipOf[v.ch]?.test(v.title)) byId.delete(id)
 
+// Dọn video đã bị xoá / chuyển riêng tư (ảnh thumbnail trả 404). Kiểm tra xoay vòng, mỗi video tối đa 2 ngày/lần.
+// Chạy tay CHECK_ALL=1 để kiểm tra toàn bộ.
+const today = Math.floor(Date.now() / 864e5)
+const due = [...byId.values()].filter(v => Date.now() - Date.parse(v.pub) > 6 * 36e5 && (v.c ?? 0) <= today - 2)
+  .sort((a, b) => b.pub.localeCompare(a.pub)).slice(0, process.env.CHECK_ALL ? 5000 : 100)
+let gone = 0
+for (let i = 0; i < due.length; i += 10) {
+  await Promise.all(due.slice(i, i + 10).map(async v => {
+    try {
+      const r = await fetch(`https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`, { method: 'HEAD' })
+      if (r.status === 404) { byId.delete(v.id); gone++ } else if (r.ok) v.c = today
+    } catch {}
+  }))
+}
+if (gone) console.log(`Bỏ ${gone} video đã bị xoá/ẩn trên YouTube`)
+
 // Áp lại nhãn quốc gia cho mọi video (kể cả video cũ) theo channels.json hiện tại
 const defCountry = Object.fromEntries(CH.map(c => [c.id, c.country]))
 for (const v of byId.values()) { Object.assign(v, clean(v.title)); if (defCountry[v.ch]) v.country = country(v.title, defCountry[v.ch]) }

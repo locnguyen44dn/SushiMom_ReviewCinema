@@ -3,9 +3,9 @@ import Player from './Player'
 import Greeting from './Greeting'
 import Picker, { type Item } from './Picker'
 import { GENRES, genresOf, norm } from './filters'
-import { FilmCard, FollowRow, PartsSheet, ago, type Follow } from './FilmCard'
-import { buildGroups, fresh, single, target, type Group } from './groups'
-import { login, logout, toggle, useAuth, useStore, warmUp } from './store'
+import { FilmCard, FollowRow, PartsSheet, Shelf, ago, type Follow } from './FilmCard'
+import { buildGroups, fresh, partLabel, single, target, type Group } from './groups'
+import { clearProg, login, logout, useAuth, useStore, warmUp } from './store'
 
 export type Video = { id: string; title: string; name: string; eps?: string; ch: string; pub: string; country: 'han' | 'trung' | 'nhat' | 'khac'; kind?: 'nguoi' | 'ai' | 'hoathinh' }
 type Row = Video & { k: 'nguoi' | 'ai' | 'hoathinh'; s: string; g: string[] }
@@ -144,7 +144,7 @@ export default function App({ tv }: { tv: boolean }) {
     for (const g of G.groups.values()) {
       if (g.all.length < 2) continue
       const last = Math.max(0, ...g.all.map(v => Math.max(st.watched[v.id] ?? 0, st.prog[v.id]?.at ?? 0, st.saved[v.id] ?? 0)))
-      if (!last) continue
+      if (!last || (st.drop?.[g.key] ?? 0) >= last) continue // đã bấm "Bỏ theo dõi" và chưa xem lại
       const n = fresh(g, st)
       if (!n && g.main.every(v => st.watched[v.id])) continue
       res.push({ g, n, last })
@@ -170,6 +170,40 @@ export default function App({ tv }: { tv: boolean }) {
 
   const filtered = kind !== 'all' || country !== 'all' || genre !== 'all' || ch !== 'all' || !!q.trim()
   const clearAll = () => { setKind('all'); setCountry('all'); setGenre('all'); setCh('all'); setQ('') }
+
+  // Trang chủ dạng kệ phim (khi không lọc/tìm). "Xem tất cả" → chuyển sang lưới với bộ lọc tương ứng
+  const [grid, setGrid] = useState(false)
+  const shelfMode = tab === 'new' && !filtered && !grid
+  const goto = (f: () => void) => { clearAll(); f(); scrollTo({ top: 0 }) }
+  const shelves = useMemo(() => {
+    if (!data) return []
+    const rowOf = new Map(rows.map(r => [r.id, r]))
+    const all = [...G.groups.values()].sort((a, b) => b.latest.localeCompare(a.latest))
+    const head = (g: Group) => rowOf.get((g.main[0] ?? g.all[0]).id)!
+    const pick = (f: (r: Row) => boolean) => all.filter(g => f(head(g))).slice(0, 16)
+    // Gợi ý cho Hêu: điểm theo thể loại + kênh của những phim đã xem/xem dở/đã lưu, ưu tiên phim mới
+    const seen = new Set([...Object.keys(st.watched), ...Object.keys(st.prog), ...Object.keys(st.saved)])
+    let suggest: Group[] = []
+    if (seen.size >= 3) {
+      const gw: Record<string, number> = {}, cw: Record<string, number> = {}
+      for (const id of seen) { const r = rowOf.get(id); if (!r) continue; for (const x of r.g) gw[x] = (gw[x] ?? 0) + 1; cw[r.ch] = (cw[r.ch] ?? 0) + 1 }
+      const now = Date.now()
+      suggest = all.filter(g => !g.all.some(v => seen.has(v.id)))
+        .map(g => { const r = head(g); return { g, sc: r.g.reduce((a, x) => a + (gw[x] ?? 0), 0) + 1.5 * (cw[r.ch] ?? 0) - (now - Date.parse(g.latest)) / 864e5 * 0.3 } })
+        .filter(x => x.sc > 0).sort((a, b) => b.sc - a.sc).slice(0, 16).map(x => x.g)
+    }
+    const isK = (r: Row, k: string) => r.k === k
+    return [
+      { id: 'goiy', title: '💕 Gợi ý cho Hêu', items: suggest },
+      { id: 'han', title: '🇰🇷 Phim Hàn mới', items: pick(r => r.country === 'han' && isK(r, 'nguoi')), more: () => goto(() => { setCountry('han'); setKind('nguoi') }) },
+      { id: 'trung', title: '🇨🇳 Phim Trung người đóng', items: pick(r => r.country === 'trung' && isK(r, 'nguoi')), more: () => goto(() => { setCountry('trung'); setKind('nguoi') }) },
+      { id: 'nhat', title: '🇯🇵 Phim Nhật', items: pick(r => r.country === 'nhat' && isK(r, 'nguoi')), more: () => goto(() => { setCountry('nhat'); setKind('nguoi') }) },
+      { id: 'anime', title: '🎨 Anime mới tập', items: pick(r => isK(r, 'hoathinh')), more: () => goto(() => setKind('hoathinh')) },
+      { id: 'ai', title: '🤖 Phim AI hôm nay', items: pick(r => isK(r, 'ai')), more: () => goto(() => setKind('ai')) },
+      { id: 'kinhdi', title: '👻 Kinh dị', items: pick(r => r.g.includes('kinhdi') && !isK(r, 'ai')), more: () => goto(() => setGenre('kinhdi')) },
+      { id: 'khac', title: '🌏 Âu Mỹ & nước khác', items: pick(r => r.country === 'khac' && isK(r, 'nguoi')), more: () => goto(() => { setCountry('khac'); setKind('nguoi') }) },
+    ]
+  }, [data, rows, G, st])
   const genreOf = GENRES.find(g => g.id === genre)
   const tags = [
     kind !== 'all' && KINDS.find(k => k[0] === kind)?.slice(1).join(' '),
@@ -228,7 +262,7 @@ export default function App({ tv }: { tv: boolean }) {
             <button className={chip(grouped)} onClick={() => setGrp(grouped ? '0' : '1')} title="Gom các video cùng một phim thành một thẻ">📚 Gom theo phim</button>
             {tab === 'new' && <>
               <label className="relative inline-flex shrink-0" title="Sắp xếp">
-                <select value={sort} onChange={e => setSort(e.target.value)} aria-label="Sắp xếp"
+                <select value={sort} onChange={e => { setSort(e.target.value); setGrid(true) }} aria-label="Sắp xếp"
                   className={chip(sort !== 'new') + ' appearance-none pr-7 cursor-pointer outline-none [&_option]:bg-white [&_option]:text-black'}>
                   {SORTS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
                 </select>
@@ -258,10 +292,20 @@ export default function App({ tv }: { tv: boolean }) {
             {filtered && <button onClick={clearAll} className="px-5 py-2.5 rounded-xl gold-bg font-semibold">Xoá lọc</button>}
           </div>
         )}
-        <div className={`grid gap-x-4 gap-y-6 ${tv ? 'grid-cols-4' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'}`}>
-          {items.slice(0, limit).map(g => <FilmCard key={g.key} g={g} st={st} chName={chName} onPlay={open} onParts={setSheet} />)}
-        </div>
-        {items.length > limit && (
+        {data && shelfMode && <>
+          {shelves.map(sh => <Shelf key={sh.id} title={sh.title} items={sh.items} st={st} chName={chName} onPlay={open} onParts={setSheet} onMore={sh.more} />)}
+          <div className="text-center mt-2">
+            <button onClick={() => { setGrid(true); scrollTo({ top: 0 }) }} className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20">▦ Xem tất cả phim mới nhất</button>
+          </div>
+        </>}
+        {data && tab === 'new' && !filtered && grid && (
+          <button onClick={() => { setGrid(false); scrollTo({ top: 0 }) }} className="mb-4 px-3 py-1.5 rounded-lg text-sm text-gold-soft hover:bg-white/10">‹ Về trang kệ phim</button>
+        )}
+        {!shelfMode && <div className={`grid gap-x-4 gap-y-6 ${tv ? 'grid-cols-4' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'}`}>
+          {items.slice(0, limit).map(g => <FilmCard key={g.key} g={g} st={st} chName={chName} onPlay={open} onParts={setSheet}
+            onRemove={tab === 'cont' ? () => clearProg(g.all.map(v => v.id)) : undefined} />)}
+        </div>}
+        {!shelfMode && items.length > limit && (
           <div className="text-center mt-8">
             <button onClick={() => setLimit(l => l + 48)} className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20">Xem thêm</button>
           </div>
@@ -270,6 +314,7 @@ export default function App({ tv }: { tv: boolean }) {
       </main>
 
       {playing && <Player v={playing} chName={chName[playing.ch]} onClose={close} onNext={next}
+        nextName={nextVid && (pg && pg.main.includes(nextVid) ? `${partLabel(pg, nextVid)} · ${pg.name}` : nextVid.name)}
         parts={pg && pg.main.length > 1 ? pg.main : undefined} onPick={setPlaying} />}
       {sheet && <PartsSheet g={sheet} st={st} chName={chName} onPlay={playFromSheet} onClose={() => setSheet(null)} />}
       {showSync && <SyncDialog onClose={() => setShowSync(false)} />}

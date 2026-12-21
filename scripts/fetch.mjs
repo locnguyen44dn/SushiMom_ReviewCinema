@@ -250,7 +250,9 @@ const defCountry = Object.fromEntries(CH.map(c => [c.id, c.country]))
 for (const v of byId.values()) { Object.assign(v, clean(v.title)); if (defCountry[v.ch]) v.country = country(v.title, defCountry[v.ch]) }
 
 const videos = [...byId.values()].sort((a, b) => b.pub.localeCompare(a.pub)).slice(0, MAX)
-await fs.writeFile(OUT, JSON.stringify({ updated: new Date().toISOString(), channels, videos, sync }))
+// Không có gì thay đổi thì giữ nguyên giờ cập nhật cũ → file không đổi, lượt chạy theo lịch khỏi commit/deploy
+const same = JSON.stringify({ channels, videos, sync }) === JSON.stringify({ channels: old.channels, videos: old.videos, sync: old.sync })
+await fs.writeFile(OUT, JSON.stringify({ updated: same && old.updated ? old.updated : new Date().toISOString(), channels, videos, sync }))
 console.log(`+${added} video mới, tổng ${videos.length}`
   + (usedPage.length ? ` · ${usedPage.length} kênh lấy từ trang kênh (RSS lỗi): ${usedPage.join(', ')}` : '')
   + (failed.length ? ` · lỗi ${failed.length} kênh: ${failed.join(', ')}` : ' · đủ tất cả kênh'))

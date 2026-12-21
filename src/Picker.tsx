@@ -21,7 +21,7 @@ export default function Picker({ title, all, items, value, onChange, onClose, so
   }, [onClose])
 
   const pick = (id: string) => { onChange(id); onClose() }
-  const row = (on: boolean) => `w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left transition ${on ? 'bg-velvet ring-1 ring-gold/50' : 'hover:bg-white/5'}`
+  const row = (on: boolean) => `w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left transition ${on ? 'bg-gold/10 ring-1 ring-gold/50' : 'hover:bg-white/5'}`
   const line = (it: Item) => (
     <button key={it.id} className={row(value === it.id) + (it.count ? '' : ' opacity-45')} onClick={() => pick(it.id)}>
       <span className="text-xl w-7 text-center">{it.icon}</span>
@@ -35,18 +35,18 @@ export default function Picker({ title, all, items, value, onChange, onClose, so
   )
 
   return (
-    <div data-modal className="fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center" onClick={onClose}>
-      <div className="w-full sm:max-w-md max-h-[80vh] flex flex-col bg-[#0c1a12] border border-gold/20 rounded-t-3xl sm:rounded-2xl shadow-2xl"
+    <div data-modal className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center" onClick={onClose}>
+      <div className="panel w-full sm:max-w-md max-h-[80vh] flex flex-col rounded-t-3xl sm:rounded-2xl"
         onClick={e => e.stopPropagation()}>
         <div className="p-4 pb-3 space-y-3 border-b border-white/5">
           <div className="mx-auto h-1.5 w-10 rounded-full bg-white/15 sm:hidden" />
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold">{title}</h2>
+            <h2 className="font-display text-xl font-bold">{title}</h2>
             <button onClick={onClose} className="px-3 py-1.5 rounded-lg text-sm text-zinc-300 hover:bg-white/10">Đóng</button>
           </div>
           {items.length > 10 && (
             <input value={q} onChange={e => setQ(e.target.value)} placeholder="Tìm…"
-              className="w-full bg-white/10 rounded-xl px-3 py-2 text-sm outline-none focus:bg-white/15" />
+              className="w-full bg-white/[.06] border border-white/10 rounded-full px-4 py-2.5 text-sm outline-none focus:border-gold/50" />
           )}
         </div>
         <div className="overflow-y-auto p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">

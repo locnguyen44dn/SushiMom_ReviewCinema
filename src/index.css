@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant tv (&:where(html.tv, html.tv *));
 
 @theme {
   --color-gold: #e8c26b;
@@ -6,12 +7,51 @@
   --color-forest: #0b3624;
   --color-velvet: #0f5134;
   --color-night: #050c08;
+  --color-panel: #0a1510;
+  --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: 'Playfair Display', Georgia, serif;
 }
 
 body {
   background: radial-gradient(ellipse 90% 50% at 50% -10%, #0f513466, transparent 70%), #050c08;
   min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
 }
+::selection { background: #e8c26b55; }
+
+/* Khung nổi (hộp thoại, bottom sheet, menu) */
+.panel { background: linear-gradient(180deg, #0e1d15, #08120d); border: 1px solid #e8c26b26; box-shadow: 0 30px 80px -20px #000c; }
+.glass { background: #ffffff14; border: 1px solid #ffffff1a; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.glass:hover { background: #ffffff24; }
+
+/* Chữ nhỏ in hoa kiểu vé xem phim */
+.eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; }
+
+/* Dải bóng đèn rạp chiếu (trang trí) */
+.bulbs { height: 6px; background: radial-gradient(circle, #f3d68a 0 1.6px, #e8c26b55 2.4px, transparent 3.2px) 0 50% / 14px 6px repeat-x; filter: drop-shadow(0 0 3px #e8c26b88); }
+
+/* Số thứ tự Top 10: chữ viền vàng */
+.rank { font-family: var(--font-display); font-weight: 900; line-height: .8; color: #050c08; -webkit-text-stroke: 2px #e8c26b; paint-order: stroke fill; text-shadow: 0 6px 24px #e8c26b33; }
+
+/* Ảnh đang tải */
+.skel { background: linear-gradient(100deg, #ffffff0a 30%, #ffffff17 50%, #ffffff0a 70%) 0 0 / 300% 100%; animation: skel 1.4s ease-in-out infinite; }
+@keyframes skel { from { background-position: 100% 0 } to { background-position: 0 0 } }
+
+/* Hai mép kệ phim mờ dần (máy tính) */
+@media (min-width: 768px) {
+  .shelf-fade { mask-image: linear-gradient(90deg, transparent, #000 2%, #000 97%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 2%, #000 97%, transparent); }
+}
+html.tv .shelf-arrow { display: none; }
+
+/* Banner lớn: thanh tiến độ tự chuyển */
+@keyframes fadeIn { from { opacity: 0 } }
+@keyframes heroBar { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+.hero-bar { transform-origin: left; animation: heroBar var(--dur, 8s) linear both; }
+.hero-in > * { animation: wup .7s cubic-bezier(.2,.8,.2,1) both; }
+.hero-in > *:nth-child(2) { animation-delay: .06s } .hero-in > *:nth-child(3) { animation-delay: .12s }
+.hero-in > *:nth-child(4) { animation-delay: .18s } .hero-in > *:nth-child(5) { animation-delay: .24s }
+@media (prefers-reduced-motion: reduce) { .hero-in > *, .hero-bar, .skel { animation: none; } }
 .gold-bg { background: linear-gradient(135deg, #fff3c4 0%, #e8c26b 30%, #c9943a 60%, #f3d68a 100%); color: #0b3624; }
 .gold-text { background: linear-gradient(135deg, #fff3c4 0%, #e8c26b 30%, #b07d26 55%, #f3d68a 80%, #c9943a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .wm { display: inline-flex; align-items: baseline; gap: .3em; line-height: 1; white-space: nowrap; }
@@ -33,6 +73,7 @@ html.tv { font-size: 22px; }
 html.tv :focus { outline: 4px solid #fbbf24; outline-offset: 3px; transform: scale(1.04); transition: transform .12s; }
 :focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
 header { padding-top: env(safe-area-inset-top); }
 
 /* Sinh nhật 5/12 */

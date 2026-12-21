@@ -109,7 +109,7 @@ export const partLabel = (g: Group, v: Video) => {
 const JUNK = /^(review|phim|ban full|full|tron bo|tom tat|tap \d|\d+$)/
 export function subtitle(v: Video) {
   const n = clean(v.name)
-  const t = v.title.replace(/^\[[^\]]*\]\s*/, '').replace(/(full\s*\d+\s*)?t[ậa]p\s*\d+(\s*[-–,]\s*\d+)?(\s*t[ậa]p)?/gi, '')
+  const t = v.title.replace(/[\[【][^\]】]*[\]】]/g, ' ') // bỏ "[Review]", "[Việt sub]", "【FULL】"….replace(/(full\s*\d+\s*)?t[ậa]p\s*\d+(\s*[-–,]\s*\d+)?(\s*t[ậa]p)?/gi, '')
   const segs = t.split(/\s*[|]\s*|\s+[–—-]\s+/).map(x => x.trim()).filter(Boolean)
   return segs.filter(x => { const c = clean(x); return c && !c.includes(n) && !n.includes(c) && !JUNK.test(c) }).join(' · ')
 }

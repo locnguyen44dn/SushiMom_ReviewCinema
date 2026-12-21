@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Player from './Player'
 import Greeting from './Greeting'
+import Hero, { type Slide } from './Hero'
+import { greeting, isBirthday } from './chao'
+import { IBookmark, ICheckCircle, IClock, IHome, ILayers, ISearch, IShuffle, IUser, IX, IChevD, IChevL } from './icons'
 import Wrapped, { WrappedBanner, wrappedAuto, wrappedOpen } from './Wrapped'
 import Picker, { type Item } from './Picker'
 import { GENRES, genresOf, norm } from './filters'
-import { FilmCard, FollowRow, PartsSheet, Shelf, ago, type Follow } from './FilmCard'
+import { FilmCard, FollowRow, PartsSheet, Shelf, ShelfSkeleton, TopShelf, ago, type Follow } from './FilmCard'
 import { buildGroups, fresh, partLabel, single, target, type Group } from './groups'
 import { clearProg, login, logout, useAuth, useStore, warmUp } from './store'
 
@@ -16,8 +19,8 @@ type Tab = 'new' | 'cont' | 'saved' | 'watched'
 const KINDS = [['nguoi', '🎬', 'Người đóng'], ['ai', '🤖', 'Phim AI'], ['hoathinh', '🎨', 'Hoạt hình']] as const
 const COUNTRIES = [['han', '🇰🇷', 'Hàn'], ['trung', '🇨🇳', 'Trung'], ['nhat', '🇯🇵', 'Nhật'], ['khac', '🌏', 'Khác']] as const
 const FLAG: Record<string, string> = { han: '🇰🇷', trung: '🇨🇳', nhat: '🇯🇵', khac: '🌏' }
-const SORTS = [['new', '↓ Mới nhất'], ['old', '↑ Cũ nhất'], ['channel', '📺 Theo kênh'], ['random', '🎲 Ngẫu nhiên']] as const
-const TABS: [Tab, string][] = [['new', 'Trang chủ'], ['cont', 'Xem tiếp'], ['saved', 'Xem sau'], ['watched', 'Đã xem']]
+const SORTS = [['new', 'Mới nhất'], ['old', 'Cũ nhất'], ['channel', 'Theo kênh'], ['random', 'Ngẫu nhiên']] as const
+const TABS = [['new', 'Trang chủ', IHome], ['cont', 'Xem tiếp', IClock], ['saved', 'Xem sau', IBookmark], ['watched', 'Đã xem', ICheckCircle]] as const
 // Xáo trộn cố định theo "seed" để danh sách không nhảy lung tung mỗi lần vẽ lại
 function shuffle<T>(arr: T[], seed: number) {
   const a = arr.slice()
@@ -52,6 +55,8 @@ export default function App({ tv }: { tv: boolean }) {
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1e9))
   const [limit, setLimit] = useState(48)
   const [hideBar, setHideBar] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
   const headRef = useRef<HTMLElement>(null)
   const st = useStore()
   const auth = useAuth()
@@ -73,10 +78,11 @@ export default function App({ tv }: { tv: boolean }) {
 
   // Cuộn xuống thì ẩn thanh trên cho rộng chỗ xem, cuộn lên thì hiện lại (không áp dụng trên TV)
   useEffect(() => {
-    if (tv) return
+    if (tv) { const on = () => setScrolled(scrollY > 40); addEventListener('scroll', on, { passive: true }); return () => removeEventListener('scroll', on) }
     let last = scrollY
     const on = () => {
       const y = scrollY, d = y - last
+      setScrolled(y > 40)
       if (y < 80) setHideBar(false)
       else if (Math.abs(d) > 10) setHideBar(d > 0)
       else return
@@ -177,11 +183,11 @@ export default function App({ tv }: { tv: boolean }) {
   const [grid, setGrid] = useState(false)
   const shelfMode = tab === 'new' && !filtered && !grid
   const goto = (f: () => void) => { clearAll(); f(); scrollTo({ top: 0 }) }
+  const rowOf = useMemo(() => new Map(rows.map(r => [r.id, r])), [rows])
+  const all = useMemo(() => [...G.groups.values()].sort((a, b) => b.latest.localeCompare(a.latest)), [G])
+  const head = (g: Group) => rowOf.get((g.main[0] ?? g.all[0]).id)!
   const shelves = useMemo(() => {
     if (!data) return []
-    const rowOf = new Map(rows.map(r => [r.id, r]))
-    const all = [...G.groups.values()].sort((a, b) => b.latest.localeCompare(a.latest))
-    const head = (g: Group) => rowOf.get((g.main[0] ?? g.all[0]).id)!
     const pick = (f: (r: Row) => boolean) => all.filter(g => f(head(g))).slice(0, 16)
     // Gợi ý cho Hêu: điểm theo thể loại + kênh của những phim đã xem/xem dở/đã lưu, ưu tiên phim mới
     const seen = new Set([...Object.keys(st.watched), ...Object.keys(st.prog), ...Object.keys(st.saved)])
@@ -205,7 +211,60 @@ export default function App({ tv }: { tv: boolean }) {
       { id: 'kinhdi', title: '👻 Kinh dị', items: pick(r => r.g.includes('kinhdi') && !isK(r, 'ai')), more: () => goto(() => setGenre('kinhdi')) },
       { id: 'khac', title: '🌏 Âu Mỹ & nước khác', items: pick(r => r.country === 'khac' && isK(r, 'nguoi')), more: () => goto(() => { setCountry('khac'); setKind('nguoi') }) },
     ]
-  }, [data, rows, G, st])
+  }, [data, rowOf, all, st])
+
+  // Top 10 đang hot (14 ngày qua, không tính phim AI): nhiều kênh cùng review + ra tập mới trong tuần + bộ dài tập.
+  // Giới hạn mỗi loại / mỗi kênh để danh sách đa dạng
+  const top10 = useMemo(() => {
+    const now = Date.now(), week = now - 7 * 864e5, two = now - 14 * 864e5
+    const xs = all.filter(g => head(g).k !== 'ai' && Date.parse(g.latest) > two).map(g => {
+      const n = g.all.filter(v => Date.parse(v.pub) > week).length
+      return { g, sc: g.chs.length * 3 + Math.min(g.main.length, 10) + n * 2, why: n > 1 ? `+${n} tập tuần này` : g.chs.length > 1 ? `${g.chs.length} kênh review` : g.main.length > 1 ? `${g.main.length} phần` : 'Mới lên rạp' }
+    }).filter(x => x.sc >= 5).sort((a, b) => b.sc - a.sc || b.g.latest.localeCompare(a.g.latest))
+    const per: Record<string, number> = {}, out: typeof xs = []
+    for (const x of xs) {
+      const h = head(x.g), kk = 'k' + h.k, ck = 'c' + h.ch
+      if ((per[kk] ?? 0) >= 4 || (per[ck] ?? 0) >= 3) continue
+      per[kk] = (per[kk] ?? 0) + 1; per[ck] = (per[ck] ?? 0) + 1
+      out.push(x); if (out.length === 10) break
+    }
+    return out
+  }, [all, rowOf])
+
+  // Banner lớn: phim đang xem dở → 2 phim gợi ý → phim mới của từng nước (không lấy phim AI)
+  const GL = useMemo(() => Object.fromEntries(GENRES.map(g => [g.id, g.label])), [])
+  const slides = useMemo<Slide[]>(() => {
+    if (!data) return []
+    const out: Slide[] = [], used = new Set<string>()
+    const add = (g: Group, tag: string) => {
+      if (used.has(g.key) || out.length >= 9) return
+      used.add(g.key)
+      out.push({ g, v: target(g, st), tag, genres: head(g).g.map(x => GL[x]).filter(Boolean) })
+    }
+    if (cont) add(groupOf(cont), 'Đang xem dở')
+    for (const g of shelves[0]?.items.slice(0, 2) ?? []) add(g, 'Gợi ý cho Hêu')
+    const fresh = all.filter(g => head(g).k !== 'ai')
+    for (const c of ['han', 'trung', 'nhat', 'khac', 'han', 'trung', 'nhat', 'han', 'trung']) { const g = fresh.find(g => head(g).country === c && !used.has(g.key)); if (g) add(g, 'Mới lên rạp') }
+    return out
+  }, [data, cont, shelves, all, rowOf, st])
+
+  // Có thể Hêu thích (bên cạnh trình phát): cùng thể loại / kênh / nước, chưa xem hết
+  const related = useMemo(() => {
+    const r = playing && rowOf.get(playing.id)
+    if (!r) return []
+    const mine = G.keyOf[r.id], now = Date.now()
+    return all.filter(g => g.key !== mine && !g.main.every(v => st.watched[v.id]))
+      .map(g => { const h = head(g); return { g, sc: h.g.filter(x => r.g.includes(x)).length * 2 + +(h.ch === r.ch) * 1.5 + +(h.country === r.country) + +(h.k === r.k) - (now - Date.parse(g.latest)) / 864e5 * 0.05 } })
+      .sort((a, b) => b.sc - a.sc).slice(0, 12).map(x => x.g)
+  }, [playing?.id, all, rowOf, G])
+
+  // Số trên các tab
+  const counts = useMemo(() => {
+    const ok = (id: string) => rowOf.has(id)
+    return { cont: Object.keys(st.prog).filter(id => !st.watched[id] && ok(id)).length, saved: Object.keys(st.saved).filter(ok).length, watched: 0, new: 0 } as Record<Tab, number>
+  }, [st, rowOf])
+  const goTab = (k: Tab) => { if (k === 'new' && tab === 'new') { clearAll(); setGrid(false) } setTab(k); scrollTo({ top: 0 }) }
+  const goHome = () => { setTab('new'); clearAll(); setGrid(false); setSearchOpen(false); scrollTo({ top: 0 }) }
   const genreOf = GENRES.find(g => g.id === genre)
   const tags = [
     kind !== 'all' && KINDS.find(k => k[0] === kind)?.slice(1).join(' '),
@@ -215,116 +274,215 @@ export default function App({ tv }: { tv: boolean }) {
     q.trim() && `“${q.trim()}”`,
   ].filter(Boolean) as string[]
 
-  const chip = (on: boolean, n?: number) => `shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm whitespace-nowrap border transition ${on ? 'gold-bg border-gold font-semibold' : 'border-white/15 text-zinc-300 hover:bg-white/10'}${n === 0 && !on ? ' opacity-40' : ''}`
+  const chip = (on: boolean, n?: number) => `shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm whitespace-nowrap border transition ${on ? 'gold-bg border-transparent font-semibold shadow-md shadow-black/30' : 'border-white/10 bg-white/[.04] text-zinc-300 hover:bg-white/10 hover:text-white'}${n === 0 && !on ? ' opacity-40' : ''}`
   const num = (n = 0) => <span className="text-[11px] tabular-nums opacity-60">{n}</span>
   const sep = <span className="w-px bg-white/10 mx-0.5 shrink-0" />
 
   const chItems: Item[] = (data?.channels ?? []).map(c => ({ id: c.id, label: c.name, icon: FLAG[c.country ?? ''] ?? '🎬', count: cnt.ch[c.id] ?? 0, sub: c.type === 'ai' ? '🤖 Phim AI' : c.type === 'hoathinh' ? '🎨 Hoạt hình' : undefined }))
   const genreItems: Item[] = GENRES.map(g => ({ ...g, count: cnt.genre[g.id] ?? 0 }))
 
+  // Ô khám phá nhanh ở trang chủ
+  const nOf = (f: (r: Row) => boolean) => rows.reduce((a, r) => a + +f(r), 0)
+  const tiles = data ? [
+    { k: 'han', icon: '🇰🇷', label: 'Phim Hàn', tint: 'from-rose-500/30', n: nOf(r => r.country === 'han' && r.k === 'nguoi'), go: () => goto(() => { setCountry('han'); setKind('nguoi') }) },
+    { k: 'trung', icon: '🇨🇳', label: 'Phim Trung', tint: 'from-red-600/30', n: nOf(r => r.country === 'trung' && r.k === 'nguoi'), go: () => goto(() => { setCountry('trung'); setKind('nguoi') }) },
+    { k: 'nhat', icon: '🇯🇵', label: 'Phim Nhật', tint: 'from-pink-400/25', n: nOf(r => r.country === 'nhat' && r.k === 'nguoi'), go: () => goto(() => { setCountry('nhat'); setKind('nguoi') }) },
+    { k: 'khac', icon: '🌏', label: 'Âu Mỹ', tint: 'from-sky-500/25', n: nOf(r => r.country === 'khac' && r.k === 'nguoi'), go: () => goto(() => { setCountry('khac'); setKind('nguoi') }) },
+    { k: 'anime', icon: '🎨', label: 'Anime', tint: 'from-fuchsia-500/25', n: nOf(r => r.k === 'hoathinh'), go: () => goto(() => setKind('hoathinh')) },
+    { k: 'ai', icon: '🤖', label: 'Phim AI', tint: 'from-violet-500/30', n: nOf(r => r.k === 'ai'), go: () => goto(() => setKind('ai')) },
+    { k: 'genre', icon: '🏷️', label: 'Thể loại', tint: 'from-amber-500/25', sub: `${GENRES.length} gu phim`, go: () => setPicker('genre') },
+    { k: 'ch', icon: '📺', label: 'Kênh', tint: 'from-emerald-500/30', sub: `${data.channels.length} kênh review`, go: () => setPicker('ch') },
+  ] : []
+
+  const g0 = greeting()
+  const title = tab !== 'new' ? TABS.find(t => t[0] === tab)![1] : filtered ? (q.trim() ? 'Kết quả tìm kiếm' : 'Khám phá') : 'Tất cả phim mới'
+  const searchBox = (cls: string, auto = false) => (
+    <div className={`relative ${cls}`}>
+      <ISearch className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 pointer-events-none" />
+      <input value={q} onChange={e => setQ(e.target.value)} placeholder="Tìm phim, tên kênh…" autoFocus={auto} enterKeyHint="search" aria-label="Tìm phim"
+        onKeyDown={e => { if (e.key === 'Escape') { setQ(''); setSearchOpen(false) } }}
+        className="w-full bg-white/[.07] border border-white/10 rounded-full pl-10 pr-9 py-2.5 text-sm outline-none focus:bg-white/10 focus:border-gold/50 placeholder:text-zinc-500 transition" />
+      {q && <button onClick={() => setQ('')} className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-zinc-400 hover:text-white hover:bg-white/10" title="Xoá"><IX className="w-4 h-4" /></button>}
+    </div>
+  )
+  const solid = scrolled || !shelfMode || searchOpen
+
   return (
-    <div className="min-h-screen pb-16">
+    <div className="min-h-screen flex flex-col">
       <header ref={headRef} style={{ top: hideBar ? -((headRef.current?.offsetHeight ?? 200) + 2) : 0 }}
-        className="sticky z-20 bg-night/90 backdrop-blur border-b border-gold/15 transition-[top] duration-300">
-        <div className="max-w-7xl mx-auto px-4 pt-3 pb-2.5 space-y-2.5">
-          <div className="flex items-center gap-3">
-            <h1 className="flex items-center gap-2.5 shrink-0" title="Rạp 0512 · Phòng chiếu riêng của Hêu"><img src="./icon-192.png" alt="" className="w-9 h-9 rounded-[10px] shadow-lg shadow-black/40" /><span className="wm text-[28px]"><span className="rap gold-text">RẠP</span><span className="num gold-text">0512</span></span></h1>
-            <div className="relative flex-1 min-w-0">
-              <input value={q} onChange={e => setQ(e.target.value)} placeholder="Tìm phim, tên kênh…"
-                className="w-full bg-white/10 rounded-xl pl-3 pr-8 py-2 text-sm outline-none focus:bg-white/15" />
-              {q && <button onClick={() => setQ('')} className="absolute right-1 top-1/2 -translate-y-1/2 px-2 py-1 text-zinc-400 hover:text-white" title="Xoá">✕</button>}
-            </div>
-            <button onClick={() => setShowSync(true)} className="p-2 rounded-xl hover:bg-white/10" title="Đăng nhập để đồng bộ">
-              {auth.status === 'ok' ? '👤' : auth.status === 'denied' ? '⚠️' : '🔑'}
+        className={`sticky z-30 border-b bg-no-repeat transition-[top,background-color,border-color] duration-300 ${solid ? 'bg-night/85 backdrop-blur-xl border-white/[.06]' : 'bg-gradient-to-b from-black/60 to-transparent border-transparent'}`}>
+        <div className="max-w-7xl mx-auto px-4 h-16 flex items-center gap-3 md:gap-8">
+          {searchOpen ? <>
+            {searchBox('flex-1', true)}
+            <button onClick={() => { setQ(''); setSearchOpen(false) }} className="px-2 py-2 text-sm text-gold-soft">Huỷ</button>
+          </> : <>
+            <button onClick={goHome} className="flex items-center gap-2.5 shrink-0 rounded-xl" title="Rạp 0512 · Phòng chiếu riêng của Hêu">
+              <img src="./icon-192.png" alt="" className="w-9 h-9 rounded-[10px] shadow-lg shadow-black/40 ring-1 ring-gold/30" />
+              <span className="wm text-[26px]"><span className="rap gold-text">RẠP</span><span className="num gold-text">0512</span></span>
             </button>
-          </div>
-          <nav className="flex gap-1 overflow-x-auto no-scrollbar">
-            {TABS.map(([k, label]) => (
-              <button key={k} onClick={() => setTab(k)}
-                className={`shrink-0 px-3 py-1.5 rounded-lg text-sm font-medium ${tab === k ? 'bg-velvet text-gold-soft ring-1 ring-gold/40' : 'text-zinc-300 hover:bg-white/10'}`}>{label}</button>
-            ))}
-          </nav>
-          {/* Một hàng lọc duy nhất: bấm để chọn, bấm lại để bỏ chọn */}
-          <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4">
-            {KINDS.map(([k, i, label]) => (
-              <button key={k} className={chip(kind === k, cnt.kind[k])} onClick={() => setKind(kind === k ? 'all' : k)}>{i} {label} {num(cnt.kind[k])}</button>
-            ))}
-            {sep}
-            {COUNTRIES.map(([k, i, label]) => (
-              <button key={k} className={chip(country === k, cnt.country[k])} onClick={() => setCountry(country === k ? 'all' : k)}>{i} {label} {num(cnt.country[k])}</button>
-            ))}
-            {sep}
-            <button className={chip(genre !== 'all') + ' max-w-[60vw]'} onClick={() => setPicker('genre')}>
-              <span className="truncate">{genreOf ? `${genreOf.icon} ${genreOf.label}` : '🏷️ Thể loại'}</span><span className="text-xs opacity-70">▾</span>
+            <nav className="hidden md:flex tv:flex items-center gap-1" aria-label="Mục chính">
+              {TABS.map(([k, label]) => (
+                <button key={k} onClick={() => goTab(k)} aria-current={tab === k ? 'page' : undefined}
+                  className={`relative px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition ${tab === k ? 'text-gold-soft' : 'text-zinc-300 hover:text-white'}`}>
+                  {label}{counts[k] > 0 && <span className="ml-1.5 text-[10px] tabular-nums px-1.5 py-px rounded-full bg-white/10 text-zinc-300">{counts[k]}</span>}
+                  {tab === k && <span className="absolute left-3 right-3 -bottom-0.5 h-0.5 rounded-full gold-bg" />}
+                </button>
+              ))}
+            </nav>
+            <div className="flex-1" />
+            {searchBox('hidden md:block tv:block w-64 lg:w-80')}
+            <button onClick={() => setSearchOpen(true)} className="md:hidden tv:hidden p-2.5 rounded-full hover:bg-white/10" aria-label="Tìm phim"><ISearch /></button>
+            <button onClick={() => setShowSync(true)} className={`relative p-2 rounded-full transition ${auth.status === 'ok' ? 'ring-1 ring-gold/60 text-gold-soft' : 'hover:bg-white/10'}`} title="Tài khoản · đồng bộ">
+              <IUser />{auth.status === 'denied' && <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-amber-400" />}
             </button>
-            <button className={chip(ch !== 'all') + ' max-w-[60vw]'} onClick={() => setPicker('ch')}>
-              <span className="truncate">📺 {ch === 'all' ? 'Kênh' : chName[ch] ?? 'Kênh'}</span><span className="text-xs opacity-70">▾</span>
-            </button>
-            {sep}
-            <button className={chip(grouped)} onClick={() => setGrp(grouped ? '0' : '1')} title="Gom các video cùng một phim thành một thẻ">📚 Gom theo phim</button>
-            {tab === 'new' && <>
-              <label className="relative inline-flex shrink-0" title="Sắp xếp">
-                <select value={sort} onChange={e => { setSort(e.target.value); setGrid(true) }} aria-label="Sắp xếp"
-                  className={chip(sort !== 'new') + ' appearance-none pr-7 cursor-pointer outline-none [&_option]:bg-white [&_option]:text-black'}>
-                  {SORTS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
-                </select>
-                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs opacity-70">▾</span>
-              </label>
-              {sort === 'random' && <button className={chip(false) + ' px-2.5'} onClick={() => setSeed(s => s + 1)} title="Xáo lại">🔀</button>}
-            </>}
-          </div>
+          </>}
         </div>
+        {!shelfMode && (
+          // Một hàng lọc duy nhất: bấm để chọn, bấm lại để bỏ chọn
+          <div className="max-w-7xl mx-auto pb-3">
+            <div className="flex gap-2 overflow-x-auto no-scrollbar px-4">
+              {KINDS.map(([k, i, label]) => (
+                <button key={k} className={chip(kind === k, cnt.kind[k])} onClick={() => setKind(kind === k ? 'all' : k)}>{i} {label} {num(cnt.kind[k])}</button>
+              ))}
+              {sep}
+              {COUNTRIES.map(([k, i, label]) => (
+                <button key={k} className={chip(country === k, cnt.country[k])} onClick={() => setCountry(country === k ? 'all' : k)}>{i} {label} {num(cnt.country[k])}</button>
+              ))}
+              {sep}
+              <button className={chip(genre !== 'all') + ' max-w-[60vw]'} onClick={() => setPicker('genre')}>
+                <span className="truncate">{genreOf ? `${genreOf.icon} ${genreOf.label}` : '🏷️ Thể loại'}</span><IChevD className="w-3.5 h-3.5 opacity-70" />
+              </button>
+              <button className={chip(ch !== 'all') + ' max-w-[60vw]'} onClick={() => setPicker('ch')}>
+                <span className="truncate">📺 {ch === 'all' ? 'Kênh' : chName[ch] ?? 'Kênh'}</span><IChevD className="w-3.5 h-3.5 opacity-70" />
+              </button>
+              {sep}
+              <button className={chip(grouped)} onClick={() => setGrp(grouped ? '0' : '1')} title="Gom các video cùng một phim thành một thẻ"><ILayers className="w-4 h-4" />Gom theo phim</button>
+              {tab === 'new' && <>
+                <label className="relative inline-flex shrink-0" title="Sắp xếp">
+                  <select value={sort} onChange={e => { setSort(e.target.value); setGrid(true) }} aria-label="Sắp xếp"
+                    className={chip(sort !== 'new') + ' appearance-none pr-8 cursor-pointer outline-none [&_option]:bg-white [&_option]:text-black'}>
+                    {SORTS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+                  </select>
+                  <IChevD className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 opacity-70" />
+                </label>
+                {sort === 'random' && <button className={chip(false) + ' px-2.5'} onClick={() => setSeed(s => s + 1)} title="Xáo lại"><IShuffle className="w-4 h-4" /></button>}
+              </>}
+            </div>
+          </div>
+        )}
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 pt-4">
-        {data && filtered && (
-          <div className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm">
-            <span className="text-zinc-300"><b className="text-gold-soft tabular-nums">{items.length}</b> phim{grouped && items.length !== list.length && <span className="text-zinc-500"> · {list.length} video</span>}</span>
-            {tags.map(t => <span key={t} className="px-2 py-0.5 rounded-md bg-white/5 text-zinc-400 text-xs truncate max-w-[70vw]">{t}</span>)}
-            <button onClick={clearAll} className="ml-auto px-3 py-1 rounded-lg text-gold-soft hover:bg-white/10">✕ Xoá lọc</button>
-          </div>
-        )}
+      {data && shelfMode && slides.length > 0 && <Hero slides={slides} st={st} chName={chName} eyebrow={`${g0.emoji} ${g0.title}`} onPlay={open} onParts={setSheet} />}
+
+      <main className={`flex-1 w-full max-w-7xl mx-auto px-4 ${shelfMode ? '' : 'pt-6'} pb-28 md:pb-12`}>
+        {data && tab === 'new' && !filtered && isBirthday() && <Greeting cont={cont} onOpen={open} />}
         {data && tab === 'new' && !filtered && wrappedOpen() && <WrappedBanner onOpen={() => setWrap(true)} />}
-        {data && tab === 'new' && !q.trim() && <Greeting cont={cont} onOpen={open} />}
-        {data && tab === 'new' && !filtered && <FollowRow items={follow} st={st} onPlay={open} onParts={setSheet} />}
-        {error && <p className="text-center text-zinc-400 py-20">Không tải được dữ liệu. Thử tải lại trang nhé.</p>}
-        {!data && !error && <p className="text-center text-zinc-400 py-20">Đang tải…</p>}
-        {data && list.length === 0 && (
-          <div className="text-center text-zinc-400 py-20 space-y-4">
-            <p>{filtered ? 'Không có phim nào khớp bộ lọc này.' : tab === 'cont' ? 'Chưa có phim nào đang xem dở.' : tab === 'saved' ? 'Chưa lưu phim nào. Bấm ☆ để lưu xem sau.' : tab === 'watched' ? 'Chưa đánh dấu phim nào.' : 'Chưa có phim.'}</p>
-            {filtered && <button onClick={clearAll} className="px-5 py-2.5 rounded-xl gold-bg font-semibold">Xoá lọc</button>}
+
+        {/* Tiêu đề trang (lưới) */}
+        {data && !shelfMode && (
+          <div className="mb-6 flex flex-wrap items-end gap-x-4 gap-y-2">
+            <div className="min-w-0">
+              {tab === 'new' && grid && !filtered && (
+                <button onClick={() => { setGrid(false); scrollTo({ top: 0 }) }} className="mb-1 -ml-1 inline-flex items-center gap-0.5 text-sm text-gold-soft hover:underline"><IChevL className="w-4 h-4" />Trang chủ</button>
+              )}
+              <h1 className="font-display text-3xl sm:text-4xl font-black tracking-tight">{title}</h1>
+              <p className="mt-1.5 text-sm text-zinc-400">
+                <b className="text-gold-soft tabular-nums">{items.length}</b> phim{grouped && items.length !== list.length && <span className="text-zinc-500"> · {list.length} video</span>}
+              </p>
+            </div>
+            {filtered && <div className="flex flex-wrap items-center gap-1.5 sm:ml-auto">
+              {tags.map(t => <span key={t} className="px-2.5 py-1 rounded-full bg-white/[.06] border border-white/10 text-zinc-300 text-xs truncate max-w-[70vw]">{t}</span>)}
+              <button onClick={clearAll} className="px-3 py-1 rounded-full text-xs font-medium text-gold-soft hover:bg-white/10 inline-flex items-center gap-1"><IX className="w-3.5 h-3.5" />Xoá lọc</button>
+            </div>}
           </div>
         )}
+
+        {error && <div className="text-center py-24 space-y-3"><p className="text-4xl">🎞️</p><p className="text-zinc-300">Không tải được dữ liệu.</p><button onClick={() => location.reload()} className="px-5 py-2.5 rounded-xl gold-bg font-semibold">Tải lại trang</button></div>}
+        {!data && !error && <div className="pt-6"><div className="skel aspect-[16/10] md:aspect-[21/8] rounded-2xl mb-10" /><ShelfSkeleton /></div>}
+        {data && list.length === 0 && (
+          <div className="text-center py-20 space-y-4">
+            <p className="text-5xl">{filtered ? '🔍' : tab === 'cont' ? '⏯️' : tab === 'saved' ? '🔖' : tab === 'watched' ? '🎟️' : '🎞️'}</p>
+            <p className="text-zinc-300 font-medium">{filtered ? 'Không có phim nào khớp bộ lọc này.' : tab === 'cont' ? 'Chưa có phim nào đang xem dở.' : tab === 'saved' ? 'Chưa lưu phim nào.' : tab === 'watched' ? 'Chưa xem xong phim nào.' : 'Chưa có phim.'}</p>
+            <p className="text-sm text-zinc-500">{filtered ? 'Thử bỏ bớt bộ lọc hoặc tìm từ khác nhé.' : tab === 'saved' ? 'Bấm biểu tượng 🔖 trên thẻ phim để lưu xem sau.' : 'Ghé trang chủ chọn một phim thôi.'}</p>
+            {filtered ? <button onClick={clearAll} className="px-5 py-2.5 rounded-xl gold-bg font-semibold">Xoá lọc</button>
+              : tab !== 'new' && <button onClick={goHome} className="px-5 py-2.5 rounded-xl gold-bg font-semibold">Về trang chủ</button>}
+          </div>
+        )}
+
         {data && shelfMode && <>
-          {shelves.map(sh => <Shelf key={sh.id} title={sh.title} items={sh.items} st={st} chName={chName} onPlay={open} onParts={setSheet} onMore={sh.more} />)}
-          <div className="text-center mt-2">
-            <button onClick={() => { setGrid(true); scrollTo({ top: 0 }) }} className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20">▦ Xem tất cả phim mới nhất</button>
+          <section className="mb-10" aria-label="Khám phá">
+            <div className="flex lg:grid lg:grid-cols-8 gap-3 overflow-x-auto no-scrollbar -mx-4 px-4 lg:mx-0 lg:px-0 py-1">
+              {tiles.map(t => (
+                <button key={t.k} onClick={t.go}
+                  className={`group relative shrink-0 w-36 lg:w-auto h-[88px] rounded-2xl overflow-hidden text-left px-3.5 py-3 flex flex-col justify-end ring-1 ring-white/10 bg-gradient-to-br ${t.tint} to-white/[.02] hover:ring-gold/50 hover:-translate-y-0.5 transition duration-300`}>
+                  <span className="absolute -right-2 -top-1 text-[44px] leading-none rotate-12 opacity-90 group-hover:scale-110 group-hover:rotate-6 transition duration-300">{t.icon}</span>
+                  <b className="relative text-[15px] font-bold">{t.label}</b>
+                  <span className="relative text-[11px] text-zinc-400">{t.n != null ? `${t.n} video` : t.sub}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+          <FollowRow items={follow} st={st} onPlay={open} onParts={setSheet} />
+          {shelves.slice(0, 1).map(sh => <Shelf key={sh.id} title={sh.title} sub="Chọn theo gu phim Hêu hay xem" items={sh.items} st={st} chName={chName} onPlay={open} onParts={setSheet} />)}
+          <TopShelf title={<>🔥 Top 10 đang hot</>} sub="Nhiều kênh cùng review, ra tập mới đều trong 2 tuần qua" items={top10} st={st} onPlay={open} />
+          {shelves.slice(1).map(sh => <Shelf key={sh.id} title={sh.title} items={sh.items} st={st} chName={chName} onPlay={open} onParts={setSheet} onMore={sh.more} />)}
+          <div className="text-center mt-4">
+            <button onClick={() => { setGrid(true); scrollTo({ top: 0 }) }} className="glass inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold">Xem tất cả phim mới nhất</button>
           </div>
         </>}
-        {data && tab === 'new' && !filtered && grid && (
-          <button onClick={() => { setGrid(false); scrollTo({ top: 0 }) }} className="mb-4 px-3 py-1.5 rounded-lg text-sm text-gold-soft hover:bg-white/10">‹ Về trang kệ phim</button>
-        )}
-        {!shelfMode && <div className={`grid gap-x-4 gap-y-6 ${tv ? 'grid-cols-4' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'}`}>
+
+        {!shelfMode && <div className={`grid gap-x-5 gap-y-8 ${tv ? 'grid-cols-4' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'}`}>
           {items.slice(0, limit).map(g => <FilmCard key={g.key} g={g} st={st} chName={chName} onPlay={open} onParts={setSheet}
             onRemove={tab === 'cont' ? () => clearProg(g.all.map(v => v.id)) : undefined} />)}
         </div>}
         {!shelfMode && items.length > limit && (
-          <div className="text-center mt-8">
-            <button onClick={() => setLimit(l => l + 48)} className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20">Xem thêm</button>
+          <div className="text-center mt-10">
+            <button onClick={() => setLimit(l => l + 48)} className="glass px-6 py-3 rounded-xl font-semibold">Xem thêm {Math.min(48, items.length - limit)} phim</button>
           </div>
         )}
-        {data && <p className="text-center text-xs text-zinc-600 mt-10">Cập nhật {ago(data.updated)} · Video thuộc về các kênh YouTube tương ứng<br /><span className="text-gold/60">Rạp 0512 · Phòng chiếu riêng của Hêu</span></p>}
       </main>
 
-      {playing && <Player v={playing} chName={chName[playing.ch]} onClose={close} onNext={next}
+      {data && (
+        <footer className="border-t border-white/[.06] pb-24 md:pb-0">
+          <div className="bulbs opacity-50" />
+          <div className="max-w-7xl mx-auto px-4 py-8 flex flex-col md:flex-row items-center gap-4 md:justify-between text-xs text-zinc-500 text-center md:text-left">
+            <div className="flex items-center gap-3">
+              <img src="./icon-192.png" alt="" className="w-10 h-10 rounded-xl opacity-90" />
+              <div>
+                <span className="wm text-xl"><span className="rap gold-text">RẠP</span><span className="num gold-text">0512</span></span>
+                <p className="mt-1 text-zinc-500">Phòng chiếu riêng của Hêu</p>
+              </div>
+            </div>
+            <p className="md:text-right leading-relaxed">Cập nhật {ago(data.updated)} · {data.videos.length} video từ {data.channels.length} kênh<br />Video thuộc về các kênh YouTube tương ứng</p>
+          </div>
+        </footer>
+      )}
+
+      {/* Thanh tab dưới đáy (điện thoại) */}
+      <nav className="md:hidden tv:hidden fixed bottom-0 inset-x-0 z-30 bg-night/90 backdrop-blur-xl border-t border-white/[.06] pb-[env(safe-area-inset-bottom)]" aria-label="Mục chính">
+        <div className="grid grid-cols-4">
+          {TABS.map(([k, label, Icon]) => (
+            <button key={k} onClick={() => goTab(k)} aria-current={tab === k ? 'page' : undefined}
+              className={`relative flex flex-col items-center gap-1 pt-2.5 pb-2 text-[11px] font-medium transition ${tab === k ? 'text-gold-soft' : 'text-zinc-500'}`}>
+              {tab === k && <span className="absolute top-0 w-8 h-0.5 rounded-full gold-bg" />}
+              <span className="relative"><Icon className={`w-6 h-6 ${tab === k && k !== 'watched' ? '[&_path]:fill-gold/20' : ''}`} />
+                {counts[k] > 0 && <span className="absolute -top-1.5 -right-2.5 min-w-4 h-4 px-1 rounded-full bg-gold text-night text-[10px] font-bold grid place-items-center tabular-nums">{counts[k] > 99 ? '99+' : counts[k]}</span>}
+              </span>
+              {label}
+            </button>
+          ))}
+        </div>
+      </nav>
+
+      {playing && <Player v={playing} chName={chName} onClose={close} onNext={next} g={pg && pg.all.length > 1 ? pg : null}
         nextName={nextVid && (pg && pg.main.includes(nextVid) ? `${partLabel(pg, nextVid)} · ${pg.name}` : nextVid.name)}
-        parts={pg && pg.main.length > 1 ? pg.main : undefined} onPick={setPlaying} />}
+        related={related} onPick={setPlaying} />}
       {sheet && <PartsSheet g={sheet} st={st} chName={chName} onPlay={playFromSheet} onClose={() => setSheet(null)} />}
       {wrap && data && <Wrapped rows={rows} st={st} groups={G} chName={chName} onClose={() => setWrap(false)} />}
       {showSync && <SyncDialog onClose={() => setShowSync(false)} />}
-      {picker === 'ch' && <Picker title="Chọn kênh" value={ch} onChange={setCh} onClose={() => setPicker('')} sortByCount
+      {picker === 'ch' && <Picker title="Chọn kênh" value={ch} onChange={x => { setCh(x); scrollTo({ top: 0 }) }} onClose={() => setPicker('')} sortByCount
         all={{ id: 'all', label: 'Mọi kênh', icon: '📺', count: cnt.chAll }} items={chItems} />}
-      {picker === 'genre' && <Picker title="Chọn thể loại" value={genre} onChange={setGenre} onClose={() => setPicker('')}
+      {picker === 'genre' && <Picker title="Chọn thể loại" value={genre} onChange={x => { setGenre(x); scrollTo({ top: 0 }) }} onClose={() => setPicker('')}
         all={{ id: 'all', label: 'Mọi thể loại', icon: '🏷️', count: cnt.genreAll }} items={genreItems} />}
     </div>
   )
@@ -338,7 +496,7 @@ function SyncDialog({ onClose }: { onClose: () => void }) {
   const [busy, setBusy] = useState(false)
   useEffect(warmUp, [])
   const btn = 'px-4 py-2.5 rounded-xl text-sm font-medium disabled:opacity-50'
-  const inp = 'w-full bg-white/10 rounded-xl px-3 py-2.5 outline-none focus:bg-white/15'
+  const inp = 'w-full bg-white/[.06] border border-white/10 rounded-xl px-3.5 py-3 outline-none focus:border-gold/60 focus:bg-white/10 transition'
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setBusy(true); setMsg('')
     const err = await login(email, pw)
@@ -346,9 +504,12 @@ function SyncDialog({ onClose }: { onClose: () => void }) {
     if (err) setMsg(err); else onClose()
   }
   return (
-    <div data-modal className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" onClick={onClose}>
-      <div className="w-full max-w-md bg-[#0c1a12] border border-gold/20 rounded-2xl p-5 space-y-4" onClick={e => e.stopPropagation()}>
-        <h2 className="text-lg font-semibold">Đồng bộ điện thoại · TV · Mac</h2>
+    <div data-modal className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" onClick={onClose}>
+      <div className="panel w-full max-w-md rounded-2xl p-6 space-y-4" onClick={e => e.stopPropagation()}>
+        <div className="flex items-center gap-3">
+          <img src="./icon-192.png" alt="" className="w-11 h-11 rounded-xl" />
+          <div><p className="eyebrow text-gold/80">Tài khoản</p><h2 className="text-lg font-bold">Đồng bộ điện thoại · TV · Mac</h2></div>
+        </div>
         {auth.status === 'ok' || auth.status === 'denied' ? (
           <>
             <p className="text-sm">Đang đăng nhập: <b>{auth.email}</b></p>

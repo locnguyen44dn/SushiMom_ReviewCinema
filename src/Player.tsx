@@ -5,6 +5,7 @@ import { extendSleep, getSleep, mmss, setSleep, useSleep } from './sleep'
 import { partLabel, type Group } from './groups'
 import { checkThumb, pick, useDead } from './dead'
 import { PartRow, ago, thumb } from './FilmCard'
+import { ShopPicks } from './Shop'
 import { IBack, IBookmark, ICast, ICheck, ICheckCircle, IMoon, INext, IPlay } from './icons'
 
 declare global { interface Window { YT: any; onYouTubeIframeAPIReady: () => void } }
@@ -208,6 +209,7 @@ export default function Player({ v, chName: chMap, onClose, onNext, nextName, g,
                 </div>
               )}
               <p className="text-xs text-zinc-500 leading-relaxed">Mẹo: bấm "YouTube / Cast lên TV" trên điện thoại, rồi bấm biểu tượng Cast trong app YouTube để chiếu lên TV Xiaomi.</p>
+              <ShopPicks v={v} />
             </div>
           </div>
 

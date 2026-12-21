@@ -6,6 +6,7 @@ import { greeting, isBirthday } from './chao'
 import { IBookmark, ICheckCircle, IClock, IHome, ILayers, ISearch, IShuffle, IUser, IX, IChevD, IChevL } from './icons'
 import Wrapped, { WrappedBanner, wrappedAuto, wrappedOpen } from './Wrapped'
 import Picker, { type Item } from './Picker'
+import { DonateButton } from './Shop'
 import { GENRES, genresOf, norm } from './filters'
 import { FilmCard, FollowRow, PartsSheet, Shelf, ShelfSkeleton, TopShelf, ago, type Follow } from './FilmCard'
 import { buildGroups, fresh, partLabel, single, target, type Group } from './groups'
@@ -453,6 +454,7 @@ export default function App({ tv }: { tv: boolean }) {
                 <p className="mt-1 text-zinc-500">Phòng chiếu riêng của Hêu</p>
               </div>
             </div>
+            <DonateButton className="tv:hidden" />
             <p className="md:text-right leading-relaxed">Cập nhật {ago(data.updated)} · {data.videos.length} video từ {data.channels.length} kênh<br />Video thuộc về các kênh YouTube tương ứng</p>
           </div>
         </footer>

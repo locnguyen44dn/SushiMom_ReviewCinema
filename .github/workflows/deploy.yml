@@ -9,6 +9,7 @@ concurrency: { group: pages, cancel-in-progress: true }
 jobs:
   build:
     runs-on: ubuntu-latest
+    env: { HAS_FB: "${{ secrets.FIREBASE_SERVICE_ACCOUNT_PHIM_CUA_EM != '' }}" }
     outputs:
       go: ${{ steps.save.outputs.go }}
     steps:
@@ -38,6 +39,16 @@ jobs:
       - if: steps.save.outputs.go == 'true'
         uses: actions/upload-pages-artifact@v5
         with: { path: dist }
+      # Bản thứ hai trên Firebase Hosting (rap0512.web.app). Chưa có secret thì bỏ qua;
+      # lỗi ở đây không chặn GitHub Pages
+      - name: Deploy Firebase Hosting
+        if: steps.save.outputs.go == 'true' && env.HAS_FB == 'true'
+        continue-on-error: true
+        env: { FB_SA: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_PHIM_CUA_EM }}' }
+        run: |
+          echo "$FB_SA" > "$RUNNER_TEMP/sa.json"
+          GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json" npx -y firebase-tools@16 deploy --only hosting --project phim-cua-em --non-interactive
+          rm -f "$RUNNER_TEMP/sa.json"
   deploy:
     needs: build
     if: needs.build.outputs.go == 'true'

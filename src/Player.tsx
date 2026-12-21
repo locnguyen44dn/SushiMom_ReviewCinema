@@ -229,7 +229,7 @@ export default function Player({ v, chName: chMap, onClose, onNext, nextName, g,
             {related.length > 0 && (
               <section>
                 <h3 className="mb-3 font-bold flex items-center gap-2.5"><span className="w-1 h-4 rounded-full gold-bg" />Có thể Hêu thích</h3>
-                <div className="grid sm:grid-cols-2 lg:grid-cols-1 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
                   {related.map(rg => { const x = pick(rg, st); return x && <RelatedRow key={rg.key} g={rg} v={x} ch={chMap} onPick={onPick} /> })}
                 </div>
               </section>
@@ -256,7 +256,7 @@ export default function Player({ v, chName: chMap, onClose, onNext, nextName, g,
 // Một phim gợi ý ở cột bên; video đã bị xoá trên YouTube (ảnh xám 120px) thì ẩn đi
 function RelatedRow({ g, v, ch, onPick }: { g: Group; v: Video; ch: Record<string, string>; onPick: (v: Video) => void }) {
   return (
-    <button onClick={() => onPick(v)} className="group flex gap-3 p-1.5 rounded-xl text-left hover:bg-white/5 transition">
+    <button onClick={() => onPick(v)} className="group min-w-0 flex gap-3 p-1.5 rounded-xl text-left hover:bg-white/5 transition">
       <div className="relative w-36 shrink-0 aspect-video rounded-lg overflow-hidden bg-white/5 ring-1 ring-white/10 group-hover:ring-gold/50 transition">
         <img src={thumb(v.id)} alt="" loading="lazy" onLoad={checkThumb(v.id)} className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
         {g.main.length > 1 && <span className="absolute bottom-1 right-1 text-[10px] font-semibold rounded bg-black/70 px-1">{g.main.length} phần</span>}

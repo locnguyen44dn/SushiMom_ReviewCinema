@@ -302,7 +302,7 @@ export default function App({ tv }: { tv: boolean }) {
       <ISearch className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 pointer-events-none" />
       <input value={q} onChange={e => setQ(e.target.value)} placeholder="Tìm phim, tên kênh…" autoFocus={auto} enterKeyHint="search" aria-label="Tìm phim"
         onKeyDown={e => { if (e.key === 'Escape') { setQ(''); setSearchOpen(false) } }}
-        className="w-full bg-white/[.07] border border-white/10 rounded-full pl-10 pr-9 py-2.5 text-sm outline-none focus:bg-white/10 focus:border-gold/50 placeholder:text-zinc-500 transition" />
+        className="w-full bg-white/[.07] border border-white/10 rounded-full pl-10 pr-9 py-2.5 text-base md:text-sm outline-none focus:bg-white/10 focus:border-gold/50 placeholder:text-zinc-500 transition" />
       {q && <button onClick={() => setQ('')} className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-zinc-400 hover:text-white hover:bg-white/10" title="Xoá"><IX className="w-4 h-4" /></button>}
     </div>
   )

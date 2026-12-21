@@ -118,8 +118,8 @@ export default function Hero({ slides: cands, st, chName, eyebrow, onPlay, onPar
             </div>
           )}
           <div className="flex gap-2.5 pt-1.5">
-            <button onClick={() => onPlay(v)} className="gold-bg flex-1 sm:flex-none justify-center whitespace-nowrap inline-flex items-center gap-2 pl-5 pr-6 py-3 rounded-xl text-[15px] font-bold shadow-xl shadow-black/40 hover:brightness-110 transition">
-              <IPlay className="w-5 h-5" />{doing ? 'Xem tiếp' : 'Xem ngay'}{label && parts > 1 ? ` · ${label}` : ''}
+            <button onClick={() => onPlay(v)} className="gold-bg flex-1 sm:flex-none min-w-0 justify-center whitespace-nowrap inline-flex items-center gap-2 pl-5 pr-6 py-3 rounded-xl text-[15px] font-bold shadow-xl shadow-black/40 hover:brightness-110 transition">
+              <IPlay className="w-5 h-5 shrink-0" /><span className="truncate">{doing ? 'Xem tiếp' : 'Xem ngay'}{label && parts > 1 ? ` · ${label}` : ''}</span>
             </button>
             <button onClick={save} className={glassBtn + (saved ? ' text-gold-soft' : '')} aria-pressed={saved}>
               <IBookmark className={`w-4.5 h-4.5 ${saved ? '[&_path]:fill-current' : ''}`} /><span className="hidden min-[400px]:inline">{saved ? 'Đã lưu' : 'Xem sau'}</span>

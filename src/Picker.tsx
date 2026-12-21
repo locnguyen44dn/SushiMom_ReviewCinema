@@ -46,7 +46,7 @@ export default function Picker({ title, all, items, value, onChange, onClose, so
           </div>
           {items.length > 10 && (
             <input value={q} onChange={e => setQ(e.target.value)} placeholder="Tìm…"
-              className="w-full bg-white/[.06] border border-white/10 rounded-full px-4 py-2.5 text-sm outline-none focus:border-gold/50" />
+              className="w-full bg-white/[.06] border border-white/10 rounded-full px-4 py-2.5 text-base md:text-sm outline-none focus:border-gold/50" />
           )}
         </div>
         <div className="overflow-y-auto p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">

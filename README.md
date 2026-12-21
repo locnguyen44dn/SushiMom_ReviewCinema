@@ -1,6 +1,8 @@
-# Rạp 0512
+# Rạp 0512 · SushiMom_ReviewCinema
 
-*Phòng chiếu riêng của Hêu* — linh vật: bé Popcorn ôm vé VIP, bé Sushi ngồi trên (cùng nhà Sushi với SushiHouse Roomrent).
+*Phòng chiếu riêng của Hêu* — linh vật: bé Popcorn ôm vé VIP, bé Sushi ngồi trên.
+Thuộc hệ sinh thái nhà Sushi, cùng SushiHouse_Roomrent và Sushi_HappyStudy.
+Trang web: https://locnguyen44dn.github.io/SushiMom_ReviewCinema/
 Logo vẽ bằng SVG trong `design/logo-v2.html` (mở `#B`, `#C`, `#M` để xuất icon 512px).
 
 Trang xem video review / tóm tắt phim Hàn, phim Trung từ các kênh YouTube yêu thích.

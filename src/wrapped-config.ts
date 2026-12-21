@@ -1,6 +1,6 @@
 // ===== Rạp 0512 Wrapped — chỉnh ở đây =====
 // Banner "🎁 Wrapped" hiện trên trang chủ trong khoảng ngày này (giờ Việt Nam, YYYY-MM-DD).
-// Xem trước bất cứ lúc nào: thêm ?wrapped vào link (vd .../movie-review/?wrapped)
+// Xem trước bất cứ lúc nào: thêm ?wrapped vào link (vd .../SushiMom_ReviewCinema/?wrapped)
 export const WRAPPED = {
   year: 2026,
   from: '2026-12-31',

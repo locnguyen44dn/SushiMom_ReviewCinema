@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Player from './Player'
 import Greeting from './Greeting'
+import Wrapped, { WrappedBanner, wrappedAuto, wrappedOpen } from './Wrapped'
 import Picker, { type Item } from './Picker'
 import { GENRES, genresOf, norm } from './filters'
 import { FilmCard, FollowRow, PartsSheet, Shelf, ago, type Follow } from './FilmCard'
@@ -46,6 +47,7 @@ export default function App({ tv }: { tv: boolean }) {
   const [q, setQ] = useState('')
   const [playing, setPlaying] = useState<Video | null>(null)
   const [showSync, setShowSync] = useState(false)
+  const [wrap, setWrap] = useState(wrappedAuto)
   const [picker, setPicker] = useState<'' | 'ch' | 'genre'>('')
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1e9))
   const [limit, setLimit] = useState(48)
@@ -282,6 +284,7 @@ export default function App({ tv }: { tv: boolean }) {
             <button onClick={clearAll} className="ml-auto px-3 py-1 rounded-lg text-gold-soft hover:bg-white/10">✕ Xoá lọc</button>
           </div>
         )}
+        {data && tab === 'new' && !filtered && wrappedOpen() && <WrappedBanner onOpen={() => setWrap(true)} />}
         {data && tab === 'new' && !q.trim() && <Greeting cont={cont} onOpen={open} />}
         {data && tab === 'new' && !filtered && <FollowRow items={follow} st={st} onPlay={open} onParts={setSheet} />}
         {error && <p className="text-center text-zinc-400 py-20">Không tải được dữ liệu. Thử tải lại trang nhé.</p>}
@@ -317,6 +320,7 @@ export default function App({ tv }: { tv: boolean }) {
         nextName={nextVid && (pg && pg.main.includes(nextVid) ? `${partLabel(pg, nextVid)} · ${pg.name}` : nextVid.name)}
         parts={pg && pg.main.length > 1 ? pg.main : undefined} onPick={setPlaying} />}
       {sheet && <PartsSheet g={sheet} st={st} chName={chName} onPlay={playFromSheet} onClose={() => setSheet(null)} />}
+      {wrap && data && <Wrapped rows={rows} st={st} groups={G} chName={chName} onClose={() => setWrap(false)} />}
       {showSync && <SyncDialog onClose={() => setShowSync(false)} />}
       {picker === 'ch' && <Picker title="Chọn kênh" value={ch} onChange={setCh} onClose={() => setPicker('')} sortByCount
         all={{ id: 'all', label: 'Mọi kênh', icon: '📺', count: cnt.chAll }} items={chItems} />}

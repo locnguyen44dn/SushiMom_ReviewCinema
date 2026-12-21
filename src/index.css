@@ -38,3 +38,15 @@ header { padding-top: env(safe-area-inset-top); }
 /* Sinh nhật 5/12 */
 html.bday header { border-bottom-color: #f0789a80; }
 html.bday #splash p { font-size: 18px; font-weight: 700; color: #fde2ea; }
+
+/* Rạp 0512 Wrapped */
+@keyframes wfill { from { width: 0 } to { width: 100% } }
+@keyframes wup { from { opacity: 0; transform: translateY(16px) } to { opacity: 1; transform: none } }
+@keyframes wgrow { from { transform: scaleX(0) } to { transform: none } }
+@keyframes wfloat { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }
+.wup { animation: wup .6s ease-out both; }
+.wd1 { animation-delay: .15s; } .wd2 { animation-delay: .35s; } .wd3 { animation-delay: .55s; }
+.wd4 { animation-delay: .7s; } .wd5 { animation-delay: .85s; }
+.wgrow { transform-origin: left; animation: wgrow 1s .6s ease-out both; }
+.wfloat { animation: wfloat 3s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .wup, .wgrow, .wfloat { animation: none; } }

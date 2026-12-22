@@ -91,3 +91,16 @@ html.bday #splash p { font-size: 18px; font-weight: 700; color: #fde2ea; }
 .wgrow { transform-origin: left; animation: wgrow 1s .6s ease-out both; }
 .wfloat { animation: wfloat 3s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .wup, .wgrow, .wfloat { animation: none; } }
+
+/* Trang tĩnh: Giới thiệu, Chính sách quyền riêng tư */
+.doc { color: #d4d4d8; line-height: 1.75; overflow-wrap: anywhere; }
+.doc h2 { font-family: var(--font-display); font-weight: 900; font-size: 1.5rem; line-height: 1.3; color: #fafafa; margin: 2.5rem 0 .75rem; }
+.doc h3 { font-weight: 700; color: var(--color-gold-soft); margin: 1.5rem 0 .4rem; }
+.doc p, .doc ul { margin: .75rem 0; }
+.doc ul { padding-left: 1.25rem; list-style: disc; }
+.doc li { margin: .3rem 0; }
+.doc li::marker { color: #e8c26b99; }
+.doc a { color: var(--color-gold-soft); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #e8c26b66; }
+.doc a:hover { text-decoration-color: currentColor; }
+.doc strong { color: #fafafa; }
+.doc .kenh { list-style: none; padding: 0; display: grid; gap: .25rem .75rem; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }

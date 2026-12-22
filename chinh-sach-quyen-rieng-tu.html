@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#050c08" />
+    <title>Chính sách quyền riêng tư · Rạp 0512</title>
+    <meta name="description" content="Rạp 0512 lưu gì trên thiết bị của bạn, dùng dịch vụ bên thứ ba nào, cookie quảng cáo của Google và cách bạn kiểm soát dữ liệu của mình." />
+    <link rel="icon" href="./favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet" />
+    <script type="module" src="/src/page.ts"></script>
+  </head>
+  <body class="text-zinc-100">
+    <header class="border-b border-white/[.06]">
+      <div class="max-w-3xl mx-auto px-5 h-16 flex items-center justify-between gap-4">
+        <a href="./" class="flex items-center gap-2.5" title="Về trang chủ Rạp 0512">
+          <img src="./icon-192.png" alt="" class="w-9 h-9 rounded-[10px] ring-1 ring-gold/30" />
+          <span class="wm text-[26px]"><span class="rap gold-text">RẠP</span><span class="num gold-text">0512</span></span>
+        </a>
+        <a href="./" class="glass inline-flex items-center min-h-11 px-4 rounded-full text-sm font-medium">Xem phim</a>
+      </div>
+    </header>
+
+    <main class="max-w-3xl mx-auto px-5 py-10 pb-16">
+      <p class="eyebrow text-gold/80">Chính sách</p>
+      <h1 class="font-display text-4xl sm:text-5xl font-black tracking-tight mt-2">Chính sách quyền riêng tư</h1>
+      <p class="mt-3 text-sm text-zinc-500">Cập nhật lần cuối: 22/12/2026</p>
+
+      <div class="doc mt-6">
+        <p>Chính sách này giải thích Rạp 0512 (tại <strong>rap0512.web.app</strong> và <strong>locnguyen44dn.github.io/SushiMom_ReviewCinema</strong>, gọi chung là "rạp") lưu những gì, dùng dịch vụ bên thứ ba nào và bạn có thể kiểm soát dữ liệu của mình ra sao. Rạp do LocNguyen vận hành với tư cách cá nhân.</p>
+        <p><strong>Tóm tắt:</strong> bạn xem phim mà không cần tài khoản. Rạp không có công cụ thống kê truy cập riêng và không bán dữ liệu của bạn. Danh sách phim của bạn nằm trên chính thiết bị của bạn. Các dịch vụ bên thứ ba (YouTube, Google AdSense, Google Fonts…) có thể dùng cookie theo chính sách riêng của họ, như mô tả bên dưới.</p>
+
+        <h2>1. Dữ liệu lưu trên thiết bị của bạn</h2>
+        <p>Rạp dùng bộ nhớ của trình duyệt (localStorage) để ghi nhớ:</p>
+        <ul>
+          <li>Phim bạn đánh dấu <strong>Xem sau</strong>, <strong>Đã xem</strong> và vị trí đang xem dở (<strong>Xem tiếp</strong>);</li>
+          <li>Lựa chọn bộ lọc (nước, thể loại, kiểu phim), cách sắp xếp và chế độ gom theo phim;</li>
+          <li>Danh sách video đã bị gỡ khỏi YouTube để không hiện lại.</li>
+        </ul>
+        <p>Những dữ liệu này <strong>chỉ nằm trên thiết bị của bạn</strong>, không gửi về máy chủ nào. Rạp cũng lưu tạm các tệp giao diện để mở nhanh và dùng được khi mạng chập chờn. Bạn có thể xoá tất cả bằng cách xoá dữ liệu trang web trong cài đặt trình duyệt.</p>
+
+        <h2>2. Tài khoản đồng bộ</h2>
+        <p>Rạp có chức năng đăng nhập để đồng bộ danh sách xem giữa điện thoại, TV và máy tính, nhưng <strong>chỉ dành cho vài tài khoản trong gia đình người vận hành</strong>; người xem thông thường không cần và không thể đăng ký. Với các tài khoản này, email và mật khẩu được quản lý bởi Firebase Authentication của Google (mật khẩu không được rạp lưu hay đọc được), và danh sách xem được lưu trên Cloud Firestore của Google đặt tại Singapore.</p>
+
+        <h2>3. Dịch vụ bên thứ ba</h2>
+        <p>Khi bạn dùng rạp, trình duyệt của bạn kết nối trực tiếp tới các dịch vụ sau. Mỗi dịch vụ có thể nhận địa chỉ IP, thông tin trình duyệt và dùng cookie theo chính sách riêng của họ:</p>
+        <ul>
+          <li><strong>YouTube (Google):</strong> trình phát video nhúng và ảnh thu nhỏ. YouTube có thể đặt cookie và ghi nhận lượt xem như khi bạn xem trên YouTube. Xem <a href="https://policies.google.com/privacy?hl=vi" target="_blank" rel="noopener">Chính sách quyền riêng tư của Google</a>.</li>
+          <li><strong>Google Fonts:</strong> tải phông chữ hiển thị.</li>
+          <li><strong>Firebase Hosting (Google) và GitHub Pages (GitHub):</strong> nơi lưu trữ rạp. Như mọi máy chủ web, họ có thể ghi nhật ký kỹ thuật (địa chỉ IP, thời điểm truy cập) để vận hành và bảo mật dịch vụ.</li>
+          <li><strong>Shopee:</strong> khi bạn bấm vào sản phẩm gợi ý, bạn được chuyển tới Shopee qua link tiếp thị liên kết. Shopee có thể dùng cookie để ghi nhận đơn hàng đến từ rạp; rạp chỉ nhận số liệu tổng hợp về hoa hồng, không nhận thông tin cá nhân hay đơn hàng của bạn.</li>
+          <li><strong>VietQR (img.vietqr.io):</strong> tạo ảnh mã QR khi bạn mở hộp ủng hộ. Việc chuyển khoản diễn ra hoàn toàn trong ứng dụng ngân hàng của bạn; rạp không nhận thông tin tài khoản hay giao dịch của bạn.</li>
+        </ul>
+
+        <h2>4. Quảng cáo và cookie</h2>
+        <p>Rạp sử dụng <strong>Google AdSense</strong> để hiển thị quảng cáo. Cụ thể:</p>
+        <ul>
+          <li>Các nhà cung cấp bên thứ ba, bao gồm Google, sử dụng cookie để phân phát quảng cáo dựa trên các lần truy cập trước đây của bạn vào rạp hoặc các trang web khác.</li>
+          <li>Việc Google sử dụng cookie quảng cáo cho phép Google và các đối tác phân phát quảng cáo cho bạn dựa trên lượt truy cập của bạn vào rạp và/hoặc các trang web khác trên Internet.</li>
+          <li>Bạn có thể tắt quảng cáo được cá nhân hoá trong <a href="https://adssettings.google.com" target="_blank" rel="noopener">Cài đặt quảng cáo của Google</a>, hoặc tắt cookie của các nhà cung cấp bên thứ ba khác dùng cho quảng cáo cá nhân hoá tại <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener">www.aboutads.info</a>.</li>
+          <li>Tìm hiểu thêm: <a href="https://policies.google.com/technologies/partner-sites?hl=vi" target="_blank" rel="noopener">Cách Google sử dụng dữ liệu khi bạn sử dụng trang web hoặc ứng dụng của đối tác</a>.</li>
+        </ul>
+        <p>Bạn cũng có thể chặn hoặc xoá cookie trong cài đặt trình duyệt; khi đó quảng cáo vẫn có thể hiện nhưng không được cá nhân hoá.</p>
+
+        <h2>5. Liên kết tiếp thị và ủng hộ</h2>
+        <p>Một số liên kết tới Shopee là <strong>liên kết tiếp thị liên kết</strong>: nếu bạn mua hàng qua đó, rạp nhận một khoản hoa hồng nhỏ, giá bạn trả không thay đổi. Khoản ủng hộ qua chuyển khoản là hoàn toàn tự nguyện.</p>
+
+        <h2>6. Trẻ em</h2>
+        <p>Rạp không hướng tới trẻ em và không cố ý thu thập dữ liệu cá nhân của trẻ em. Một số video review có thể có nội dung kinh dị hoặc bạo lực; cha mẹ nên đồng hành khi con xem.</p>
+
+        <h2>7. Quyền của bạn</h2>
+        <ul>
+          <li>Xoá dữ liệu lưu trên thiết bị bất cứ lúc nào bằng cài đặt trình duyệt.</li>
+          <li>Tắt quảng cáo cá nhân hoá qua các liên kết ở mục 4.</li>
+          <li>Hỏi về dữ liệu của bạn hoặc yêu cầu xoá dữ liệu (với tài khoản đồng bộ) qua mục Liên hệ bên dưới.</li>
+        </ul>
+        <p>Rạp xử lý dữ liệu theo quy định pháp luật Việt Nam về bảo vệ dữ liệu cá nhân.</p>
+
+        <h2>8. Thay đổi chính sách</h2>
+        <p>Khi chính sách thay đổi, ngày "Cập nhật lần cuối" ở đầu trang sẽ được sửa. Bạn tiếp tục dùng rạp sau thời điểm đó nghĩa là đồng ý với chính sách mới.</p>
+
+        <h2>9. Liên hệ</h2>
+        <p>Mọi câu hỏi về chính sách này, vui lòng gửi qua <a href="https://github.com/locnguyen44dn/SushiMom_ReviewCinema/issues" target="_blank" rel="noopener">trang Issues của dự án trên GitHub</a>. Xem thêm <a href="./gioi-thieu.html">Giới thiệu về Rạp 0512</a>.</p>
+      </div>
+    </main>
+
+    <footer class="border-t border-white/[.06]">
+      <div class="max-w-3xl mx-auto px-5 py-8 flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-500">
+        <span>© 2026 LocNguyen · Rạp 0512</span>
+        <nav class="flex gap-4"><a href="./" class="hover:text-gold-soft">Trang chủ</a><a href="./gioi-thieu.html" class="hover:text-gold-soft">Giới thiệu</a><a href="./chinh-sach-quyen-rieng-tu.html" class="hover:text-gold-soft">Chính sách quyền riêng tư</a></nav>
+      </div>
+    </footer>
+  </body>
+</html>

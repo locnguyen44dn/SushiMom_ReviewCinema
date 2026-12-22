@@ -455,7 +455,8 @@ export default function App({ tv }: { tv: boolean }) {
               </div>
             </div>
             <DonateButton className="tv:hidden" />
-            <p className="md:text-right leading-relaxed">Cập nhật {ago(data.updated)} · {data.videos.length} video từ {data.channels.length} kênh<br />Video thuộc về các kênh YouTube tương ứng</p>
+            <p className="md:text-right leading-relaxed">Cập nhật {ago(data.updated)} · {data.videos.length} video từ {data.channels.length} kênh<br />Video thuộc về các kênh YouTube tương ứng<br />
+              <a href="./gioi-thieu.html" className="inline-block py-2 hover:text-gold-soft">Giới thiệu</a> · <a href="./chinh-sach-quyen-rieng-tu.html" className="inline-block py-2 hover:text-gold-soft">Chính sách quyền riêng tư</a></p>
           </div>
         </footer>
       )}

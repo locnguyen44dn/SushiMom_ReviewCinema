@@ -17,7 +17,8 @@ giúp trang phim được Google lập chỉ mục và đạt chuẩn AdSense.
 
 ## 3. Độ dài và cấu trúc
 
-400–800 chữ (phim hoạt hình tập ngắn, phim ít thông tin: 300–500). Theo thứ tự:
+400–800 chữ (phim hoạt hình tập ngắn, phim ít thông tin: 300–500), đếm phần thân bài: không tính mục
+"Cảm nhận của Rạp" (chủ rạp viết thêm) và mục "Nguồn tham khảo". Theo thứ tự:
 
 1. **Mở đầu** (không tiêu đề, 2–3 câu): phim gì, thuộc kiểu phim nào, điều làm nó đáng chú ý.
 2. `## Thông tin phim`: gạch đầu dòng, chỉ ghi mục kiểm chứng được: tên gốc, năm, quốc gia, đạo diễn,

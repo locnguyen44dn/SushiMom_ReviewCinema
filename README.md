@@ -18,6 +18,12 @@ Sửa `channels.json` (`country`: `han` | `trung` | `khac` là nhãn mặc đị
 tiêu đề có chữ "phim Hàn" / "phim Trung" sẽ tự được gắn đúng nhãn).
 Lấy channel ID: mở trang kênh → xem nguồn trang → tìm `canonical` (dạng `UC...`).
 
+## Trang riêng cho từng phim
+Lúc build, mỗi phim (các video đã gom thành một thẻ phim) có một trang tĩnh `phim/<slug>.html`,
+kèm trang danh sách `phim/`, `sitemap.xml` và `robots.txt` (plugin `rap-film-pages` trong
+`vite.config.ts`, nội dung trang ở `src/film-pages.ts`). Nút "Xem trong Rạp" mở app ở `./?v=<id video>`.
+Nhận xét tự viết cho từng phim: thêm file vào `reviews/` (xem `reviews/_huong-dan.md`).
+
 ## Xem trên TV Xiaomi
 - Cách 1 (khuyên dùng): trên điện thoại bấm "Mở YouTube / Cast" → bấm biểu tượng Cast.
 - Cách 2: mở web bằng trình duyệt trên TV, thêm `?tv` vào cuối link để bật giao diện TV

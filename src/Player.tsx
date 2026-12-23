@@ -6,6 +6,7 @@ import { partLabel, type Group } from './groups'
 import { checkThumb, pick, useDead } from './dead'
 import { PartRow, ago, thumb } from './FilmCard'
 import { ShopPicks } from './Shop'
+import { filmSlug } from './film-pages'
 import { IBack, IBookmark, ICast, ICheck, ICheckCircle, IMoon, INext, IPlay } from './icons'
 
 declare global { interface Window { YT: any; onYouTubeIframeAPIReady: () => void } }
@@ -171,7 +172,7 @@ export default function Player({ v, chName: chMap, onClose, onNext, nextName, g,
               <div>
                 {(parts && pi >= 0 || v.eps) && <p className="eyebrow text-gold/80 mb-1.5">{parts && pi >= 0 ? `${g ? partLabel(g, v) : `Phần ${pi + 1}`} · ${pi + 1}/${parts.length}` : v.eps}</p>}
                 <h2 className="font-display text-2xl md:text-3xl font-black leading-tight tracking-tight">{g?.name ?? v.name}</h2>
-                <p className="mt-1.5 text-sm text-zinc-400">{chName} · {ago(v.pub)}</p>
+                <p className="mt-1.5 text-sm text-zinc-400">{chName} · {ago(v.pub)}<span className="tv:hidden"> · <a href={`./phim/${filmSlug(v)}.html`} className="inline-block py-1 text-gold-soft/90 hover:text-gold-soft">Trang phim ›</a></span></p>
               </div>
               {parts && (
                 <div className="lg:hidden flex gap-1.5 overflow-x-auto no-scrollbar py-1" aria-label="Chọn phần">

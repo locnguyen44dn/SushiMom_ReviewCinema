@@ -75,6 +75,16 @@ export default function App({ tv }: { tv: boolean }) {
     return () => removeEventListener('popstate', onPop)
   }, [])
   const open = (v: Video) => { if (!playing) history.pushState({ p: 1 }, ''); setPlaying(v) }
+
+  // Link từ trang phim: ./?v=<id> → mở thẳng video đó (bỏ ?v khỏi địa chỉ để Back về trang chủ)
+  useEffect(() => {
+    if (!data) return
+    const u = new URL(location.href), id = u.searchParams.get('v')
+    if (!id) return
+    u.searchParams.delete('v'); history.replaceState(null, '', u.pathname + u.search + u.hash)
+    const v = data.videos.find(x => x.id === id)
+    if (v) open(v)
+  }, [data]) // eslint-disable-line react-hooks/exhaustive-deps
   const close = () => history.back()
 
   // Cuộn xuống thì ẩn thanh trên cho rộng chỗ xem, cuộn lên thì hiện lại (không áp dụng trên TV)
@@ -456,7 +466,7 @@ export default function App({ tv }: { tv: boolean }) {
             </div>
             <DonateButton className="tv:hidden" />
             <p className="md:text-right leading-relaxed">Cập nhật {ago(data.updated)} · {data.videos.length} video từ {data.channels.length} kênh<br />Video thuộc về các kênh YouTube tương ứng<br />
-              <a href="./gioi-thieu.html" className="inline-block py-2 hover:text-gold-soft">Giới thiệu</a> · <a href="./chinh-sach-quyen-rieng-tu.html" className="inline-block py-2 hover:text-gold-soft">Chính sách quyền riêng tư</a></p>
+              <a href="./phim/" className="inline-block py-2 hover:text-gold-soft">Danh sách phim</a> · <a href="./gioi-thieu.html" className="inline-block py-2 hover:text-gold-soft">Giới thiệu</a> · <a href="./chinh-sach-quyen-rieng-tu.html" className="inline-block py-2 hover:text-gold-soft">Chính sách quyền riêng tư</a></p>
           </div>
         </footer>
       )}

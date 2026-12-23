@@ -1,7 +1,9 @@
-import { readFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs'
+import { join } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { buildFilmSite } from './src/film-pages'
 
 const esc = (s: string) => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`)
 const FLAG: Record<string, string> = { han: '🇰🇷', trung: '🇨🇳', nhat: '🇯🇵', khac: '🌏' }
@@ -18,8 +20,29 @@ const channels = (): Plugin => ({
   },
 })
 
+// Trang riêng cho từng phim + danh sách phim + sitemap.xml, robots.txt. Bài nhận xét tự viết: reviews/<slug hoặc id video>.md
+const filmPages = (): Plugin => ({
+  name: 'rap-film-pages',
+  apply: 'build',
+  writeBundle(opts) {
+    const dir = opts.dir ?? 'dist'
+    // Dùng đúng file CSS đã build của trang Giới thiệu
+    const css = (readFileSync(join(dir, 'gioi-thieu.html'), 'utf8').match(/<link rel="stylesheet"[^>]*>/g) ?? []).map(t => t.replace(/href="\.\//, 'href="../')).join('\n    ')
+    const reviews: Record<string, string> = {}
+    if (existsSync('reviews')) for (const f of readdirSync('reviews')) if (/^[^_.].*\.md$/.test(f)) reviews[f.slice(0, -3)] = readFileSync(join('reviews', f), 'utf8')
+    const data = JSON.parse(readFileSync('public/data/videos.json', 'utf8'))
+    const site = buildFilmSite({ videos: data.videos, channels: JSON.parse(readFileSync('channels.json', 'utf8')), reviews, css })
+    mkdirSync(join(dir, 'phim'), { recursive: true })
+    for (const f of site.files) writeFileSync(join(dir, f.file), f.html)
+    writeFileSync(join(dir, 'sitemap.xml'), site.sitemap)
+    writeFileSync(join(dir, 'robots.txt'), site.robots)
+    this.info(`${site.films} trang phim (${site.reviewed} có nhận xét)`)
+    for (const k of site.unmatched) this.warn(`reviews/${k}.md không khớp phim nào (đặt tên theo slug trong link phim/<slug>.html hoặc id video)`)
+  },
+})
+
 export default defineConfig({
   base: './',
-  plugins: [react(), tailwindcss(), channels()],
+  plugins: [react(), tailwindcss(), channels(), filmPages()],
   build: { rolldownOptions: { input: { main: 'index.html', about: 'gioi-thieu.html', privacy: 'chinh-sach-quyen-rieng-tu.html' } } },
 })

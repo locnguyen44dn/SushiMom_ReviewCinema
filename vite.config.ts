@@ -29,7 +29,11 @@ const filmPages = (): Plugin => ({
     // Dùng đúng file CSS đã build của trang Giới thiệu
     const css = (readFileSync(join(dir, 'gioi-thieu.html'), 'utf8').match(/<link rel="stylesheet"[^>]*>/g) ?? []).map(t => t.replace(/href="\.\//, 'href="../')).join('\n    ')
     const reviews: Record<string, string> = {}
-    if (existsSync('reviews')) for (const f of readdirSync('reviews')) if (/^[^_.].*\.md$/.test(f)) reviews[f.slice(0, -3)] = readFileSync(join('reviews', f), 'utf8')
+    if (existsSync('reviews')) for (const f of readdirSync('reviews')) if (/^[^_.].*\.md$/.test(f)) {
+      const text = readFileSync(join('reviews', f), 'utf8')
+      if (text.includes('[[CẦN BỔ SUNG')) { this.warn(`reviews/${f} còn mục [[CẦN BỔ SUNG]] chưa điền → chưa đăng`); continue }
+      reviews[f.slice(0, -3)] = text
+    }
     const data = JSON.parse(readFileSync('public/data/videos.json', 'utf8'))
     const site = buildFilmSite({ videos: data.videos, channels: JSON.parse(readFileSync('channels.json', 'utf8')), reviews, css })
     mkdirSync(join(dir, 'phim'), { recursive: true })

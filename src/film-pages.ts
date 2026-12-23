@@ -33,7 +33,7 @@ const yt = (id: string) => `https://www.youtube.com/watch?v=${encodeURIComponent
 export function md(src: string) {
   const inline = (s: string) => esc(s)
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>')
-    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/(?:[^()\s]|\([^()\s]*\))+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
   return src.replace(/\r/g, '').trim().split(/\n\s*\n/).map(b => {
     const lines = b.split('\n').map(l => l.trim())
     if (/^#{1,3}\s/.test(lines[0])) return `<h3>${inline(lines[0].replace(/^#+\s*/, ''))}</h3>` + (lines.length > 1 ? `<p>${lines.slice(1).map(inline).join('<br>')}</p>` : '')

@@ -21,4 +21,18 @@ Gợi ý để bài có giá trị (khoảng 300 chữ trở lên): phim kể v�
 điểm hay / chưa hay, hợp với ai, nên xem bản review của kênh nào, so với phim cùng thể loại.
 Hãy tự viết: bài chép từ nơi khác hoặc nhờ AI viết hàng loạt dễ bị Google đánh giá thấp.
 
-File bắt đầu bằng `_` (như file này) sẽ bị bỏ qua.
+## Nhờ agent viết và thẩm định
+
+Trong Claude Code (mở ở thư mục dự án):
+
+1. "Dùng agent viet-nhan-xet-phim viết nhận xét cho phim <slug hoặc link trang phim>"
+   → bài nháp ở `reviews/_nhap/<slug>.md`, kèm bảng nguồn.
+2. "Dùng agent tham-dinh-nhan-xet thẩm định reviews/_nhap/<slug>.md"
+   → bảng điểm 100, lỗi chặn, kiểm chứng sự kiện, danh sách cần sửa.
+3. Chưa ĐẠT thì nhờ agent viết sửa theo báo cáo, thẩm định lại.
+4. Bạn tự điền mục "Cảm nhận của Rạp" (hoặc xoá mục đó), rồi chuyển file sang `reviews/<slug>.md`, commit + push.
+   Bài còn `[[CẦN BỔ SUNG` sẽ không được đăng.
+
+Chuẩn và thang điểm chung của hai agent: `reviews/_chuan-bai-nhan-xet.md`.
+
+File hoặc thư mục bắt đầu bằng `_` (như file này, `_nhap/`) sẽ bị bỏ qua khi build.

@@ -41,7 +41,7 @@ Rạp hiện chỉ có video của kênh **Lane Review**, dài 21 phút, đăng 
 
 ## Cảm nhận của Rạp
 
-[[CẦN BỔ SUNG: 2–4 câu cảm nhận riêng sau khi xem]]
+Một bộ phim dễ thương, hợp để xem giải trí nhẹ nhàng.
 
 ## Nguồn tham khảo
 

@@ -47,7 +47,7 @@ Ba tập (75 phút) đủ để làm quen thế giới và giọng phim; theo IG
 
 ## Cảm nhận của Rạp
 
-[[CẦN BỔ SUNG: 2–4 câu cảm nhận riêng sau khi xem]]
+Điều đọng lại sau phim là những chủ đề nó đào sâu: quy luật trao đổi đồng giá, cái giá của tham vọng, một đất nước bị quân phiệt hoá, và tình anh em của Edward và Alphonse.
 
 ## Nguồn tham khảo
 

@@ -44,7 +44,7 @@ Hai mùa phim dài hơn mười tiếng, nên bản này hợp với người mu
 
 ## Cảm nhận của Rạp
 
-[[CẦN BỔ SUNG: 2–4 câu cảm nhận riêng sau khi xem]]
+Một bộ phim truyền hình lai giữa khoa học viễn tưởng và giật gân.
 
 ## Nguồn tham khảo
 

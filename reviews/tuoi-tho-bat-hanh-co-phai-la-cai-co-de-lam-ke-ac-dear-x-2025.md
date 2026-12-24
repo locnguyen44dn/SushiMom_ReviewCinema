@@ -42,7 +42,7 @@ Rạp hiện chỉ có một bản: video của kênh **Phê Phim**, dài 13 ph�
 
 ## Cảm nhận của Rạp
 
-[[CẦN BỔ SUNG: 2–4 câu cảm nhận riêng sau khi xem]]
+Nữ chính diễn đỉnh, nhưng xem xong thấy phim nặng nề.
 
 ## Nguồn tham khảo
 

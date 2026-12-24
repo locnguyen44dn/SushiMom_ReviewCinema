@@ -45,7 +45,7 @@ Muốn nắm cả phim trong nửa tiếng thì xem trọn. Muốn tự xem phim
 
 ## Cảm nhận của Rạp
 
-[[CẦN BỔ SUNG: 2–4 câu cảm nhận riêng sau khi xem]]
+Phim có nhịp nhanh, mảng miếng hài kiểu Anh quốc, và điểm cộng là màn tung hứng diễn xuất giữa ba diễn viên chính.
 
 ## Nguồn tham khảo
 

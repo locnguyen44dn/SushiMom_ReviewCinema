@@ -45,7 +45,7 @@ Nếu định xem phim trên Netflix, chỉ nên xem tới khoảng 07:40 để 
 
 ## Cảm nhận của Rạp
 
-[[CẦN BỔ SUNG: 2–4 câu cảm nhận riêng sau khi xem]]
+Một bộ trinh thám nhẹ nhàng, nhưng phim không chỉ có vụ án: xen vào đó là nhiều chất đời sống, tình bạn giữa bốn cụ và một góc nhìn về tuổi già.
 
 ## Nguồn tham khảo
 

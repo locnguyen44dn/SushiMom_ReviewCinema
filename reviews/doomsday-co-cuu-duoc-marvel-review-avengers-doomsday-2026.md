@@ -42,7 +42,7 @@ Bản này hợp với người đã xem phim. Mô tả không nói video có nh
 
 ## Cảm nhận của Rạp
 
-[[CẦN BỔ SUNG: 2–4 câu cảm nhận riêng sau khi xem]]
+Xem xong thấy phim không hay như kỳ vọng. Với một phần *Avengers* được chờ lâu như vậy, kết quả này hơi hụt.
 
 ## Nguồn tham khảo
 

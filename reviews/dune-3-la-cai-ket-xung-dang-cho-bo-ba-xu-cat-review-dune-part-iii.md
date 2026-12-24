@@ -42,7 +42,7 @@ Cần ôn hai phần đầu thì xem [Dune 1 + 2](https://rap0512.web.app/phim/h
 
 ## Cảm nhận của Rạp
 
-[[CẦN BỔ SUNG: 2–4 câu cảm nhận riêng sau khi xem]]
+Phim hay, nhưng khá hàn lâm: đây không phải kiểu bom tấn xem cho vui rồi thôi. Ai đã thích hai phần trước và chịu được giọng phim nghiêm túc thì nên xem.
 
 ## Nguồn tham khảo
 

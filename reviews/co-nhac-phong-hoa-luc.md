@@ -48,7 +48,7 @@ Ai định xem phim gốc nên tránh bản Full; muốn thử thì xem chương
 
 ## Cảm nhận của Rạp
 
-[[CẦN BỔ SUNG: 2–4 câu cảm nhận riêng sau khi xem]]
+Một bộ cổ trang thiên hẳn về tình cảm, xem chủ yếu để theo chuyện yêu đương của cặp chính. Dàn diễn viên rất xinh, nhìn thôi đã dễ chịu. Ai mê cổ trang tình cảm thì hợp.
 
 ## Nguồn tham khảo
 

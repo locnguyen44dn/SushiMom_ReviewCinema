@@ -43,7 +43,7 @@ Muốn thử nhanh, xem bản đầu của Động Phim Trung (47 phút, tập 1
 
 ## Cảm nhận của Rạp
 
-[[CẦN BỔ SUNG: 2–4 câu cảm nhận riêng sau khi xem]]
+Dàn diễn viên dễ thương. Nội dung thì như phần đông phim Trung thông thường, không có gì quá đặc biệt, nhưng vẫn xem được.
 
 ## Nguồn tham khảo
 

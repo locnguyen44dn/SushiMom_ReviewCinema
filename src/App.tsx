@@ -16,8 +16,13 @@ export type Video = { id: string; title: string; name: string; eps?: string; ch:
 type Row = Video & { k: 'nguoi' | 'ai' | 'hoathinh'; s: string; g: string[] }
 type Data = { updated: string; channels: { id: string; name: string; country?: string; type?: string }[]; videos: Video[] }
 type Tab = 'new' | 'cont' | 'saved' | 'watched'
+// TẠM ẨN PHIM AI: bỏ video Phim AI và kênh Phim AI khỏi dữ liệu hiển thị
+const hideAi = (d: Data): Data => ({ ...d, videos: d.videos.filter(v => v.kind !== 'ai'), channels: d.channels.filter(c => c.type !== 'ai') })
 
-const KINDS = [['nguoi', '🎬', 'Người đóng'], ['ai', '🤖', 'Phim AI'], ['hoathinh', '🎨', 'Hoạt hình']] as const
+// TẠM ẨN PHIM AI: nhà chỉ xem phim người đóng (và hoạt hình). Dữ liệu vẫn tải đủ, chỉ lọc bỏ lúc hiển thị.
+// Muốn hiện lại: bỏ .then(hideAi) ở chỗ fetch, bỏ comment các dòng ghi "TẠM ẨN PHIM AI" trong file này,
+// và bỏ lọc AI trong vite.config.ts (trang phim, trang Giới thiệu).
+const KINDS = [['nguoi', '🎬', 'Người đóng'], /* TẠM ẨN PHIM AI: ['ai', '🤖', 'Phim AI'], */ ['hoathinh', '🎨', 'Hoạt hình']] as const
 const COUNTRIES = [['han', '🇰🇷', 'Hàn'], ['trung', '🇨🇳', 'Trung'], ['nhat', '🇯🇵', 'Nhật'], ['khac', '🌏', 'Khác']] as const
 const FLAG: Record<string, string> = { han: '🇰🇷', trung: '🇨🇳', nhat: '🇯🇵', khac: '🌏' }
 const SORTS = [['new', 'Mới nhất'], ['old', 'Cũ nhất'], ['channel', 'Theo kênh'], ['random', 'Ngẫu nhiên']] as const
@@ -41,6 +46,7 @@ export default function App({ tv }: { tv: boolean }) {
   const [error, setError] = useState(false)
   const [tab, setTab] = useState<Tab>('new')
   const [kind, setKind] = useSaved('pce-kind', 'all')
+  useEffect(() => { if (kind === 'ai') setKind('all') }, [kind]) // TẠM ẨN PHIM AI: ai từng lưu bộ lọc Phim AI thì trả về Tất cả
   const [country, setCountry] = useSaved('pce-country', 'all')
   const [genre, setGenre] = useSaved('pce-genre', 'all')
   const [sort, setSort] = useSaved('pce-sort', 'new')
@@ -65,7 +71,7 @@ export default function App({ tv }: { tv: boolean }) {
   useEffect(() => {
     const t0 = Date.now()
     const hideSplash = () => setTimeout(() => document.getElementById('splash')?.classList.add('hide'), Math.max(0, 1100 - (Date.now() - t0)))
-    fetch('./data/videos.json', { cache: 'no-cache' }).then(r => r.json()).then(setData).catch(() => setError(true)).finally(hideSplash)
+    fetch('./data/videos.json', { cache: 'no-cache' }).then(r => r.json()).then(hideAi).then(setData).catch(() => setError(true)).finally(hideSplash)
   }, [])
 
   // Nút Back của điện thoại / remote TV đóng player
@@ -218,7 +224,7 @@ export default function App({ tv }: { tv: boolean }) {
       { id: 'trung', title: '🇨🇳 Phim Trung người đóng', items: pick(r => r.country === 'trung' && isK(r, 'nguoi')), more: () => goto(() => { setCountry('trung'); setKind('nguoi') }) },
       { id: 'nhat', title: '🇯🇵 Phim Nhật', items: pick(r => r.country === 'nhat' && isK(r, 'nguoi')), more: () => goto(() => { setCountry('nhat'); setKind('nguoi') }) },
       { id: 'anime', title: '🎨 Anime mới tập', items: pick(r => isK(r, 'hoathinh')), more: () => goto(() => setKind('hoathinh')) },
-      { id: 'ai', title: '🤖 Phim AI hôm nay', items: pick(r => isK(r, 'ai')), more: () => goto(() => setKind('ai')) },
+      // TẠM ẨN PHIM AI: { id: 'ai', title: '🤖 Phim AI hôm nay', items: pick(r => isK(r, 'ai')), more: () => goto(() => setKind('ai')) },
       { id: 'kinhdi', title: '👻 Kinh dị', items: pick(r => r.g.includes('kinhdi') && !isK(r, 'ai')), more: () => goto(() => setGenre('kinhdi')) },
       { id: 'khac', title: '🌏 Âu Mỹ & nước khác', items: pick(r => r.country === 'khac' && isK(r, 'nguoi')), more: () => goto(() => { setCountry('khac'); setKind('nguoi') }) },
     ]
@@ -300,7 +306,7 @@ export default function App({ tv }: { tv: boolean }) {
     { k: 'nhat', icon: '🇯🇵', label: 'Phim Nhật', tint: 'from-pink-400/25', n: nOf(r => r.country === 'nhat' && r.k === 'nguoi'), go: () => goto(() => { setCountry('nhat'); setKind('nguoi') }) },
     { k: 'khac', icon: '🌏', label: 'Âu Mỹ', tint: 'from-sky-500/25', n: nOf(r => r.country === 'khac' && r.k === 'nguoi'), go: () => goto(() => { setCountry('khac'); setKind('nguoi') }) },
     { k: 'anime', icon: '🎨', label: 'Anime', tint: 'from-fuchsia-500/25', n: nOf(r => r.k === 'hoathinh'), go: () => goto(() => setKind('hoathinh')) },
-    { k: 'ai', icon: '🤖', label: 'Phim AI', tint: 'from-violet-500/30', n: nOf(r => r.k === 'ai'), go: () => goto(() => setKind('ai')) },
+    // TẠM ẨN PHIM AI: { k: 'ai', icon: '🤖', label: 'Phim AI', tint: 'from-violet-500/30', n: nOf(r => r.k === 'ai'), go: () => goto(() => setKind('ai')) },
     { k: 'genre', icon: '🏷️', label: 'Thể loại', tint: 'from-amber-500/25', sub: `${GENRES.length} gu phim`, go: () => setPicker('genre') },
     { k: 'ch', icon: '📺', label: 'Kênh', tint: 'from-emerald-500/30', sub: `${data.channels.length} kênh review`, go: () => setPicker('ch') },
   ] : []

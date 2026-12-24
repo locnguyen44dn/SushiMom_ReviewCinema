@@ -13,7 +13,8 @@ const channels = (): Plugin => ({
   name: 'rap-channels',
   transformIndexHtml(html) {
     if (!html.includes('<!--KENH-->')) return html
-    const list = JSON.parse(readFileSync('channels.json', 'utf8')) as { name: string; url?: string; country?: string }[]
+    const list = (JSON.parse(readFileSync('channels.json', 'utf8')) as { name: string; url?: string; country?: string; type?: string }[])
+      .filter(c => c.type !== 'ai') // TẠM ẨN PHIM AI: không liệt kê kênh Phim AI
     return html
       .replace('<!--SO_KENH-->', String(list.length))
       .replace('<!--KENH-->', list.map(c => `<li><span aria-hidden="true">${FLAG[c.country ?? ''] ?? '🎬'}</span> ${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a>` : esc(c.name)}</li>`).join('\n          '))
@@ -35,7 +36,8 @@ const filmPages = (): Plugin => ({
       reviews[f.slice(0, -3)] = text
     }
     const data = JSON.parse(readFileSync('public/data/videos.json', 'utf8'))
-    const site = buildFilmSite({ videos: data.videos, channels: JSON.parse(readFileSync('channels.json', 'utf8')), reviews, css })
+    // TẠM ẨN PHIM AI: không làm trang cho Phim AI. Muốn hiện lại: dùng data.videos
+    const site = buildFilmSite({ videos: data.videos.filter((v: { kind?: string }) => v.kind !== 'ai'), channels: JSON.parse(readFileSync('channels.json', 'utf8')), reviews, css })
     mkdirSync(join(dir, 'phim'), { recursive: true })
     for (const f of site.files) writeFileSync(join(dir, f.file), f.html)
     writeFileSync(join(dir, 'sitemap.xml'), site.sitemap)

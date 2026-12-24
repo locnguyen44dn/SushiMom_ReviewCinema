@@ -35,4 +35,11 @@ Trong Claude Code (mở ở thư mục dự án):
 
 Chuẩn và thang điểm chung của hai agent: `reviews/_chuan-bai-nhan-xet.md`.
 
+## Bản nháp tự động mỗi ngày
+
+Một tác vụ đám mây chạy mỗi ngày: chọn 1 phim mới nổi chưa có nhận xét (`node scripts/pick-film.mjs`),
+viết, thẩm định, sửa, rồi đẩy bản nháp lên nhánh `claude/nhap-tu-dong` và mở/cập nhật PR vào `main`.
+Quy trình chi tiết ở `reviews/_tu-dong.md`. Phim không viết được ghi vào `reviews/_bo-qua.txt`.
+Bản nháp vẫn cần bạn viết Cảm nhận rồi chuyển sang `reviews/` mới được đăng.
+
 File hoặc thư mục bắt đầu bằng `_` (như file này, `_nhap/`) sẽ bị bỏ qua khi build.

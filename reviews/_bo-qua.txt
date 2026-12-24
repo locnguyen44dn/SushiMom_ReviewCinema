@@ -1,0 +1,2 @@
+# Phim agent không xác định được hoặc không nên viết (một slug mỗi dòng, sau # là ghi chú).
+# scripts/pick-film.mjs bỏ qua các slug này.

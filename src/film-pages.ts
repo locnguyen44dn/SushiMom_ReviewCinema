@@ -45,7 +45,8 @@ const plain = (src: string) => src.replace(/^#+\s.*$/gm, ' ').replace(/[*_#>[\]]
 const cut = (s: string, n: number) => s.length <= n ? s : s.slice(0, n).replace(/\s+\S*$/, '') + '…'
 
 type Ch = { id: string; name: string; url?: string }
-export type FilmSite = { files: { file: string; html: string }[]; sitemap: string; robots: string; films: number; reviewed: number; unmatched: string[] }
+export type FilmInfo = { slug: string; name: string; kind: string; country: string; videos: number; channels: number; first: string; latest: string; reviewed: boolean }
+export type FilmSite = { files: { file: string; html: string }[]; sitemap: string; robots: string; films: number; reviewed: number; unmatched: string[]; list: FilmInfo[] }
 
 const FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet" />'
 
@@ -205,5 +206,8 @@ ${related.length ? `
   const urls = [['', today], ['gioi-thieu.html', ''], ['chinh-sach-quyen-rieng-tu.html', ''], ['phim/', today], ...reviewed.map(f => [`phim/${f.slug}.html`, f.g.latest.slice(0, 10)])]
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([p, d]) => `  <url><loc>${SITE}/${p}</loc>${d ? `<lastmod>${d}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`
   const robots = `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`
-  return { files, sitemap, robots, films: films.length, reviewed: reviewed.length, unmatched }
+  // Danh sách gọn cho scripts/pick-film.mjs (chọn phim để viết nháp nhận xét)
+  const list = films.map(f => ({ slug: f.slug, name: f.g.name, kind: f.head.kind ?? 'nguoi', country: f.head.country, videos: f.g.all.length, channels: f.g.chs.length,
+    first: f.g.all.map(v => v.pub).sort()[0], latest: f.g.latest, reviewed: !!f.review }))
+  return { files, sitemap, robots, films: films.length, reviewed: reviewed.length, unmatched, list }
 }

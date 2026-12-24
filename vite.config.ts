@@ -40,6 +40,9 @@ const filmPages = (): Plugin => ({
     for (const f of site.files) writeFileSync(join(dir, f.file), f.html)
     writeFileSync(join(dir, 'sitemap.xml'), site.sitemap)
     writeFileSync(join(dir, 'robots.txt'), site.robots)
+    // Không nằm trong dist (không đăng lên web): chỉ để scripts/pick-film.mjs đọc
+    mkdirSync('node_modules/.cache', { recursive: true })
+    writeFileSync('node_modules/.cache/rap0512-films.json', JSON.stringify(site.list))
     this.info(`${site.films} trang phim (${site.reviewed} có nhận xét)`)
     for (const k of site.unmatched) this.warn(`reviews/${k}.md không khớp phim nào (đặt tên theo slug trong link phim/<slug>.html hoặc id video)`)
   },

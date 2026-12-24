@@ -37,6 +37,17 @@ của rạp và nguồn tra cứu có thật.
 - Lưu vào `reviews/_nhap/<slug>.md`. Khi sửa theo thẩm định: sửa đúng các điểm được nêu, giữ phần tốt,
   kiểm chứng lại mọi sự kiện mới thêm.
 
+## Lỗi hay gặp (agent thẩm định từng bắt)
+
+- Nhầm điểm khán giả (Popcornmeter, điểm người dùng) với điểm phê bình (Tomatometer, Metascore). Ghi rõ đó là điểm loại nào.
+- Trích lệch nguồn: bỏ mất vế chê trong câu tổng hợp, biến lời khen nhẹ thành khen mạnh, gán cho một bài phê bình ý mà bài đó không nói. Đọc lại câu gốc trước khi diễn đạt.
+- Lấy vài bình luận mạng hay thông cáo của nhà đài làm "khán giả thích", "giới phê bình khen". Gọi đúng tên loại nguồn.
+- Viết "kênh tự giới thiệu…" hoặc "video kể tới kết" khi chỉ suy ra từ tên chương. Ghi rõ "theo tên chương"; trích mô tả của kênh thì trích đúng chữ.
+- Phim nhiều mùa: giới thiệu mùa sau làm lộ cú lật của mùa trước.
+- Cảnh báo nội dung nói nhẹ hơn mức Common Sense Media xếp, hoặc thêm chi tiết nguồn không có.
+- Dịch sát từng câu đoạn Plot của Wikipedia. Hãy đổi trật tự ý và cách kể.
+- Phần thân viết sát trần 800 chữ. Hãy giữ phần thân dưới khoảng 770 chữ.
+
 ## Tự kiểm trước khi trả kết quả
 
 Đếm chữ (`wc -w`); dò từ cấm và giọng văn máy ở mục 6 của chuẩn; chắc chắn không có spoiler, không ngôi thứ nhất,

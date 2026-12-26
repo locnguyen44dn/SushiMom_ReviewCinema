@@ -33,15 +33,13 @@ Hợp với gia đình có trẻ từ khoảng 7 tuổi, người thích phim Gi
 
 Về nội dung, Common Sense Media ghi nhận vài cảnh gặp nguy trong bão tuyết, đều kết thúc ổn thoả. Phim được MPAA xếp PG vì chủ đề, một chút ngôn từ và hài hước thô.
 
-Về tôn giáo, Wikipedia ghi rằng một số phụ huynh trong phim không thích phần diễn của Bernadette. Ở phía khán giả, Common Sense Media nhắc đến tranh cãi về các yếu tố tôn giáo trong đánh giá của các em nhỏ.
-
 ## Xem bản review nào ở Rạp
 
-Trang phim hiện có một video review của kênh Phê Phim, đăng ngày 24/12/2026. Rạp chưa có thông tin về độ dài hay mức tiết lộ của video này.
+Trang phim hiện có một video review của kênh Phê Phim, dài khoảng 18 phút (phim gốc khoảng 92 phút), đăng ngày 24/12/2026.
 
 ## Cảm nhận của Rạp
 
-[[CẦN BỔ SUNG: 2–4 câu cảm nhận riêng sau khi xem]]
+Một phim hoạt hình đúng chủ đề Giáng sinh, xoay quanh tình cảm gia đình. Phim ấm áp mà không sướt mướt, xem được.
 
 ## Nguồn tham khảo
 

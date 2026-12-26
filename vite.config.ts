@@ -42,6 +42,9 @@ const filmPages = (): Plugin => ({
     for (const f of site.files) writeFileSync(join(dir, f.file), f.html)
     writeFileSync(join(dir, 'sitemap.xml'), site.sitemap)
     writeFileSync(join(dir, 'robots.txt'), site.robots)
+    // Mục "Phim có nhận xét" ở trang chủ đọc file này
+    mkdirSync(join(dir, 'data'), { recursive: true })
+    writeFileSync(join(dir, 'data', 'nhan-xet.json'), JSON.stringify(site.cards))
     // Không nằm trong dist (không đăng lên web): chỉ để scripts/pick-film.mjs đọc
     mkdirSync('node_modules/.cache', { recursive: true })
     writeFileSync('node_modules/.cache/rap0512-films.json', JSON.stringify(site.list))

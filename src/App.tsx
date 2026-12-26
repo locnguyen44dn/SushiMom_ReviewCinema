@@ -8,7 +8,7 @@ import Wrapped, { WrappedBanner, wrappedAuto, wrappedOpen } from './Wrapped'
 import Picker, { type Item } from './Picker'
 import { DonateButton } from './Shop'
 import { GENRES, genresOf, norm } from './filters'
-import { FilmCard, FollowRow, PartsSheet, Shelf, ShelfSkeleton, TopShelf, ago, type Follow } from './FilmCard'
+import { FilmCard, FollowRow, PartsSheet, ReviewShelf, Shelf, ShelfSkeleton, TopShelf, ago, type Follow, type ReviewCard } from './FilmCard'
 import { buildGroups, fresh, partLabel, single, target, type Group } from './groups'
 import { clearProg, login, logout, useAuth, useStore, warmUp } from './store'
 
@@ -73,6 +73,9 @@ export default function App({ tv }: { tv: boolean }) {
     const hideSplash = () => setTimeout(() => document.getElementById('splash')?.classList.add('hide'), Math.max(0, 1100 - (Date.now() - t0)))
     fetch('./data/videos.json', { cache: 'no-cache' }).then(r => r.json()).then(hideAi).then(setData).catch(() => setError(true)).finally(hideSplash)
   }, [])
+  // Phim có nhận xét của Rạp (file sinh lúc build; chạy dev thì không có → bỏ qua mục này)
+  const [reviewCards, setReviewCards] = useState<ReviewCard[]>([])
+  useEffect(() => { fetch('./data/nhan-xet.json').then(r => r.ok ? r.json() : []).then(setReviewCards).catch(() => {}) }, [])
 
   // Nút Back của điện thoại / remote TV đóng player
   useEffect(() => {
@@ -441,6 +444,7 @@ export default function App({ tv }: { tv: boolean }) {
           </section>
           <FollowRow items={follow} st={st} onPlay={open} onParts={setSheet} />
           {shelves.slice(0, 1).map(sh => <Shelf key={sh.id} title={sh.title} sub="Chọn theo gu phim Hêu hay xem" items={sh.items} st={st} chName={chName} onPlay={open} onParts={setSheet} />)}
+          {!tv && <ReviewShelf items={reviewCards} />}
           <TopShelf title={<>🔥 Top 10 đang hot</>} sub="Nhiều kênh cùng review, ra tập mới đều trong 2 tuần qua" items={top10} st={st} onPlay={open} />
           {shelves.slice(1).map(sh => <Shelf key={sh.id} title={sh.title} items={sh.items} st={st} chName={chName} onPlay={open} onParts={setSheet} onMore={sh.more} />)}
           <div className="text-center mt-4">

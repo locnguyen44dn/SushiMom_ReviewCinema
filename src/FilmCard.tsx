@@ -274,6 +274,32 @@ export function TopShelf({ title, sub, items, st, onPlay }: {
   )
 }
 
+// Phim có nhận xét của Rạp: thẻ mở trang phim (bài nhận xét), kèm câu trích mục Cảm nhận
+export type ReviewCard = { slug: string; name: string; vid: string; country: string; cam: string }
+export function ReviewShelf({ items }: { items: ReviewCard[] }) {
+  const ref = useRef<HTMLDivElement>(null)
+  if (!items.length) return null
+  return (
+    <section className="mb-9">
+      <ShelfHead title={<>⭐ Rạp nhận xét</>} sub="Bài viết riêng của Rạp: có nên xem không, xem bản review nào" onMore={() => { location.href = './phim/' }} scroller={ref} />
+      <div ref={ref} className={ROW}>
+        {items.map(c => (
+          <a key={c.slug} href={`./phim/${c.slug}.html`} className="group w-64 sm:w-72 shrink-0 snap-start block rounded-xl">
+            <div className="relative aspect-video rounded-xl overflow-hidden bg-white/5 ring-1 ring-gold/30 shadow-lg shadow-black/40 transition duration-300 group-hover:ring-gold/70 group-hover:shadow-[0_14px_40px_-10px_#e8c26b55] group-hover:-translate-y-0.5">
+              <img src={thumb(c.vid)} alt="" loading="lazy" className="w-full h-full object-cover transition duration-500 group-hover:scale-[1.06]" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
+              <span className={`${badge} absolute top-2 left-2 gold-bg shadow`}>⭐ Nhận xét</span>
+            </div>
+            <h3 className="mt-2.5 text-[15px] font-semibold leading-snug line-clamp-2 group-hover:text-gold-soft transition-colors">{c.name}</h3>
+            {c.cam && <p className="mt-1 text-[13px] text-zinc-400 leading-snug line-clamp-3 italic">“{c.cam}”</p>}
+            <p className="mt-1.5 text-xs font-medium text-gold-soft inline-flex items-center gap-0.5">Đọc nhận xét<IChevR className="w-3.5 h-3.5" /></p>
+          </a>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 // Khung xương lúc đang tải dữ liệu
 export function ShelfSkeleton({ rows = 3 }: { rows?: number }) {
   return <>

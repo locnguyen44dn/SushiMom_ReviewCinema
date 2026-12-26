@@ -46,7 +46,9 @@ const cut = (s: string, n: number) => s.length <= n ? s : s.slice(0, n).replace(
 
 type Ch = { id: string; name: string; url?: string }
 export type FilmInfo = { slug: string; name: string; kind: string; country: string; videos: number; channels: number; first: string; latest: string; reviewed: boolean }
-export type FilmSite = { files: { file: string; html: string }[]; sitemap: string; robots: string; films: number; reviewed: number; unmatched: string[]; list: FilmInfo[] }
+// Thẻ "Phim có nhận xét" ở trang chủ (dist/data/nhan-xet.json)
+export type ReviewCard = { slug: string; name: string; vid: string; country: string; cam: string }
+export type FilmSite = { files: { file: string; html: string }[]; sitemap: string; robots: string; films: number; reviewed: number; unmatched: string[]; list: FilmInfo[]; cards: ReviewCard[] }
 
 const FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet" />'
 
@@ -209,5 +211,11 @@ ${related.length ? `
   // Danh sách gọn cho scripts/pick-film.mjs (chọn phim để viết nháp nhận xét)
   const list = films.map(f => ({ slug: f.slug, name: f.g.name, kind: f.head.kind ?? 'nguoi', country: f.head.country, videos: f.g.all.length, channels: f.g.chs.length,
     first: f.g.all.map(v => v.pub).sort()[0], latest: f.g.latest, reviewed: !!f.review }))
-  return { files, sitemap, robots, films: films.length, reviewed: reviewed.length, unmatched, list }
+  // Câu trích ở thẻ trang chủ: mục "Cảm nhận của Rạp", không có thì lấy đoạn mở đầu bài
+  const camOf = (md: string) => {
+    const sec = md.split(/^## /m).find(s => s.startsWith('Cảm nhận'))
+    return cut(plain(sec ? sec.replace(/^.*\n/, '') : md.split(/^## /m)[0]), 160)
+  }
+  const cards = reviewed.map(f => ({ slug: f.slug, name: f.g.name, vid: f.head.id, country: f.head.country, cam: camOf(f.review!) }))
+  return { files, sitemap, robots, films: films.length, reviewed: reviewed.length, unmatched, list, cards }
 }

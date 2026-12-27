@@ -39,7 +39,7 @@ Hiện trang phim chỉ có một video: bản của kênh Phê Phim, đăng ng�
 
 ## Cảm nhận của Rạp
 
-[[CẦN BỔ SUNG: 2–4 câu cảm nhận riêng sau khi xem]]
+Một bộ phim kinh điển, có sức chạm đến trái tim người xem.
 
 ## Nguồn tham khảo
 

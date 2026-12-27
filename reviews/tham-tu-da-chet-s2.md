@@ -40,7 +40,7 @@ Bản Việt sub lên chậm khoảng hai tuần so với bản Nhật (phát 7/
 
 ## Cảm nhận của Rạp
 
-[[CẦN BỔ SUNG: 2–4 câu cảm nhận riêng sau khi xem]]
+Phim kết hợp trinh thám, giả tưởng và chút tình cảm nhẹ nhàng. Đáng xem.
 
 ## Nguồn tham khảo
 

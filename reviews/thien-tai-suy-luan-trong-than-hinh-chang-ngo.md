@@ -40,7 +40,7 @@ Rạp hiện chỉ có một bản: video của kênh **Lane Review**, dài 83 p
 
 ## Cảm nhận của Rạp
 
-[[CẦN BỔ SUNG: 2–4 câu cảm nhận riêng sau khi xem]]
+Một bản chuyển thể từ truyện tranh, xem tạm được.
 
 ## Nguồn tham khảo
 

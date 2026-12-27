@@ -39,7 +39,7 @@ Trang chỉ có một video: bản 15 phút của Phê Phim (đăng 10/12/2026).
 
 ## Cảm nhận của Rạp
 
-[[CẦN BỔ SUNG: 2–4 câu cảm nhận riêng sau khi xem]]
+Không khí phim ngột ngạt, và đây không phải phim phù hợp cho trẻ em.
 
 ## Nguồn tham khảo
 

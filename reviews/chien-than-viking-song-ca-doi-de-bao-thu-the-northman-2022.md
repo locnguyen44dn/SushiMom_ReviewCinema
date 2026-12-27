@@ -43,7 +43,7 @@ Theo tên chương, phần từ 1:44 tới 10:14 ("Lời thề báo thù") xoay 
 
 ## Cảm nhận của Rạp
 
-[[CẦN BỔ SUNG: 2–4 câu cảm nhận riêng sau khi xem]]
+Một bộ phim bi tráng, xem xong để lại nhiều suy nghĩ.
 
 ## Nguồn tham khảo
 

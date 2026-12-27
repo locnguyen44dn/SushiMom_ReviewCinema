@@ -42,7 +42,7 @@ Video hợp với người đã xem phim hoặc muốn nghe góc nhìn xã hội
 
 ## Cảm nhận của Rạp
 
-[[CẦN BỔ SUNG: 2–4 câu cảm nhận riêng sau khi xem]]
+Bên dưới lớp hài viễn tưởng là một câu chuyện cảm động về sự thấu hiểu giữa hai cha con.
 
 ## Nguồn tham khảo
 

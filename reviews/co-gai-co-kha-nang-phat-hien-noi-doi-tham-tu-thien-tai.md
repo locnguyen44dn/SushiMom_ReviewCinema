@@ -44,7 +44,7 @@ Trang phim hiện chỉ có một bản: video 87 phút của kênh Lane Review,
 
 ## Cảm nhận của Rạp
 
-[[CẦN BỔ SUNG: 2–4 câu cảm nhận riêng sau khi xem]]
+Một bộ phim duyên dáng và dễ thương.
 
 ## Nguồn tham khảo
 

@@ -10,6 +10,8 @@ import { DonateButton } from './Shop'
 import { GENRES, genresOf, norm } from './filters'
 import { FilmCard, FollowRow, PartsSheet, ReviewShelf, Shelf, ShelfSkeleton, TopShelf, ago, type Follow, type ReviewCard } from './FilmCard'
 import { buildGroups, fresh, partLabel, single, target, type Group } from './groups'
+import { pick as alive } from './dead'
+import Search from './Search'
 import { clearProg, login, logout, useAuth, useStore, warmUp } from './store'
 
 export type Video = { id: string; title: string; name: string; eps?: string; ch: string; pub: string; country: 'han' | 'trung' | 'nhat' | 'khac'; kind?: 'nguoi' | 'ai' | 'hoathinh' }
@@ -113,6 +115,7 @@ export default function App({ tv }: { tv: boolean }) {
   }, [tv])
 
   const chName = useMemo(() => Object.fromEntries((data?.channels ?? []).map(c => [c.id, c.name])), [data])
+  const chTotal = useMemo(() => { const m: Record<string, number> = {}; for (const v of data?.videos ?? []) m[v.ch] = (m[v.ch] ?? 0) + 1; return m }, [data])
 
   // Chuẩn hoá 1 lần: chuỗi tìm kiếm (tiêu đề + tên kênh, bỏ dấu) và thể loại của từng video
   const rows = useMemo<Row[]>(() => (data?.videos ?? []).map(v => {
@@ -316,14 +319,14 @@ export default function App({ tv }: { tv: boolean }) {
 
   const g0 = greeting()
   const title = tab !== 'new' ? TABS.find(t => t[0] === tab)![1] : filtered ? (q.trim() ? 'Kết quả tìm kiếm' : 'Khám phá') : 'Tất cả phim mới'
+  // Ô tìm kiếm có gợi ý (src/Search.tsx)
   const searchBox = (cls: string, auto = false) => (
-    <div className={`relative ${cls}`}>
-      <ISearch className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 pointer-events-none" />
-      <input value={q} onChange={e => setQ(e.target.value)} placeholder="Tìm phim, tên kênh…" autoFocus={auto} enterKeyHint="search" aria-label="Tìm phim"
-        onKeyDown={e => { if (e.key === 'Escape') { setQ(''); setSearchOpen(false) } }}
-        className="w-full bg-white/[.07] border border-white/10 rounded-full pl-10 pr-9 py-2.5 text-base md:text-sm outline-none focus:bg-white/10 focus:border-gold/50 placeholder:text-zinc-500 transition" />
-      {q && <button onClick={() => setQ('')} className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-zinc-400 hover:text-white hover:bg-white/10" title="Xoá"><IX className="w-4 h-4" /></button>}
-    </div>
+    <Search className={cls} autoFocus={auto} q={q} setQ={setQ} groups={all} hot={top10.map(x => x.g)}
+      chName={chName} chCount={chTotal} genres={GENRES}
+      onPlay={g => { setSearchOpen(false); open(alive(g, st) ?? target(g, st)) }}
+      onGenre={id => { setSearchOpen(false); goto(() => setGenre(id)) }}
+      onChannel={id => { setSearchOpen(false); goto(() => setCh(id)) }}
+      onClose={() => setSearchOpen(false)} />
   )
   const solid = scrolled || !shelfMode || searchOpen
 

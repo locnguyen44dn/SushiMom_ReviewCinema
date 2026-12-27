@@ -117,49 +117,6 @@ export function PartRow({ g, v, st, chName, on, dim, onPlay }: {
   )
 }
 
-// Danh sách phần của một bộ phim (bottom sheet trên điện thoại)
-export function PartsSheet({ g, st, chName, onPlay, onClose }: {
-  g: Group; st: St; chName: Record<string, string>; onPlay: (v: Video) => void; onClose: () => void
-}) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
-    addEventListener('keydown', onKey)
-    return () => removeEventListener('keydown', onKey)
-  }, [onClose])
-  useDead()
-  const cur = pick(g, st) ?? target(g, st)
-  const done = g.main.filter(x => st.watched[x.id]).length
-  return (
-    <div data-modal className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center" onClick={onClose}>
-      <div className="panel w-full sm:max-w-lg max-h-[85vh] flex flex-col rounded-t-3xl sm:rounded-2xl overflow-hidden" onClick={e => e.stopPropagation()}>
-        <div className="relative shrink-0 p-4 pb-3 border-b border-white/5 space-y-3 overflow-hidden">
-          <img src={thumb(cur.id)} alt="" className="absolute inset-0 w-full h-full object-cover opacity-20 blur-xl scale-110 pointer-events-none" />
-          <div className="relative mx-auto h-1.5 w-10 rounded-full bg-white/20 sm:hidden" />
-          <div className="relative flex items-start gap-3">
-            <div className="flex-1 min-w-0">
-              <p className="eyebrow text-gold/80">{g.main.length > 1 ? `${g.main.length} ${unit(g)}` : 'Bản mới nhất'}{done > 0 && ` · đã xem ${done}/${g.main.length}`}</p>
-              <h2 className="font-display text-xl font-bold leading-snug line-clamp-2 mt-1">{filmTitle(g.name).title}</h2>
-              <p className="text-xs text-zinc-400 mt-1 truncate">{g.chs.map(c => chName[c]).join(', ')}</p>
-            </div>
-            <button onClick={onClose} className="p-2 rounded-full glass" title="Đóng"><IX className="w-4 h-4" /></button>
-          </div>
-          {g.main.length > 1 && done > 0 && <div className="relative h-1 rounded-full bg-white/10 overflow-hidden"><div className="h-full bg-gold" style={{ width: `${done / g.main.length * 100}%` }} /></div>}
-          <button onClick={() => onPlay(cur)} className="relative w-full gold-bg py-3 rounded-xl font-bold inline-flex items-center justify-center gap-2 shadow-lg shadow-black/40 hover:brightness-110">
-            <IPlay className="w-4 h-4" />{st.prog[cur.id] && !st.watched[cur.id] ? 'Xem tiếp' : 'Xem'} {partLabel(g, cur)}
-          </button>
-        </div>
-        <div className="overflow-y-auto p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] space-y-1">
-          {g.main.map(v => <PartRow key={v.id} g={g} v={v} st={st} chName={chName} on={v.id === cur.id} onPlay={onPlay} />)}
-          {g.old.length > 0 && <>
-            <p className="px-2 pt-3 pb-1 text-xs text-zinc-500">Bản cũ (đã gộp vào bản mới nhất)</p>
-            {g.old.map(v => <PartRow key={v.id} g={g} v={v} st={st} chName={chName} on={false} dim onPlay={onPlay} />)}
-          </>}
-        </div>
-      </div>
-    </div>
-  )
-}
-
 // Tiêu đề kệ: chữ có chân + vạch vàng, kèm "Xem tất cả" và nút cuộn trái/phải trên máy tính
 function ShelfHead({ title, sub, onMore, scroller }: { title: React.ReactNode; sub?: string; onMore?: () => void; scroller?: React.RefObject<HTMLDivElement | null> }) {
   const go = (d: number) => { const el = scroller?.current; el?.scrollBy({ left: d * el.clientWidth * 0.85, behavior: 'smooth' }) }

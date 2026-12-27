@@ -4,7 +4,7 @@ import { toggle, type St } from './store'
 import { partLabel, subtitle, type Group } from './groups'
 import { ago } from './FilmCard'
 import { markDead } from './dead'
-import { IBookmark, IChevL, IChevR, ILayers, IPlay } from './icons'
+import { IBookmark, IChevL, IChevR, IInfo, IPlay } from './icons'
 import { filmTitle } from './names'
 
 export type Slide = { g: Group; v: Video; tag: string; genres: string[] }
@@ -109,7 +109,7 @@ export default function Hero({ slides: cands, st, chName, eyebrow, onPlay, onPar
         <div key={v.id} className="hero-in max-w-2xl space-y-3.5">
           <p className="eyebrow text-gold-soft/90 flex items-center gap-2"><span className="w-6 h-px bg-gold/70" />{cur.tag}</p>
           <h2 className={`font-display ${size} leading-[1.12] font-black tracking-tight line-clamp-3 drop-shadow-[0_4px_24px_#000a]`}>{ft.title}</h2>
-          {ft.tag && <p className="text-sm sm:text-base text-zinc-200/90 font-medium line-clamp-2 max-w-xl -mt-1">{ft.tag}</p>}
+          {ft.tag && <p className="text-sm sm:text-base text-zinc-200/90 font-medium leading-normal line-clamp-2 max-w-xl">{ft.tag}</p>}
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-zinc-300">
             <span>{FLAG[v.country]}</span><span className="text-zinc-600">•</span>
             <span className="truncate max-w-[14rem]">{chName[v.ch]}</span><span className="text-zinc-600">•</span>
@@ -131,7 +131,7 @@ export default function Hero({ slides: cands, st, chName, eyebrow, onPlay, onPar
             <button onClick={save} className={glassBtn + (saved ? ' text-gold-soft' : '')} aria-pressed={saved}>
               <IBookmark className={`w-4.5 h-4.5 ${saved ? '[&_path]:fill-current' : ''}`} /><span className="hidden min-[400px]:inline">{saved ? 'Đã lưu' : 'Xem sau'}</span>
             </button>
-            {g.all.length > 1 && <button onClick={() => onParts(g)} className={glassBtn}><ILayers className="w-4.5 h-4.5" /><span className="hidden sm:inline">{parts > 1 ? 'Các phần' : `${g.all.length} bản`}</span></button>}
+            <button onClick={() => onParts(g)} className={glassBtn} aria-label="Thông tin phim"><IInfo className="w-4.5 h-4.5" /><span className="hidden sm:inline">Chi tiết</span></button>
           </div>
         </div>
       </div>

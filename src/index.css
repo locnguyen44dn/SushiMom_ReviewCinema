@@ -53,6 +53,10 @@ html.tv .shelf-arrow { display: none; }
 .hero-in > *:nth-child(4) { animation-delay: .18s } .hero-in > *:nth-child(5) { animation-delay: .24s }
 @media (prefers-reduced-motion: reduce) { .hero-in > *, .hero-bar, .skel { animation: none; } }
 html.tv .skel { animation: none; }
+/* Bảng thông tin phim trượt lên */
+@keyframes sheetUp { from { transform: translateY(48px); opacity: 0 } }
+.sheet-up { animation: sheetUp .3s cubic-bezier(.2,.8,.2,1); }
+@media (prefers-reduced-motion: reduce) { .sheet-up { animation: none; } }
 .gold-bg { background: linear-gradient(135deg, #fff3c4 0%, #e8c26b 30%, #c9943a 60%, #f3d68a 100%); color: #0b3624; }
 .gold-text { background: linear-gradient(135deg, #fff3c4 0%, #e8c26b 30%, #b07d26 55%, #f3d68a 80%, #c9943a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .wm { display: inline-flex; align-items: baseline; gap: .3em; line-height: 1; white-space: nowrap; }

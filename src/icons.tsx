@@ -23,4 +23,5 @@ export const IMoon = (p: P) => <S {...p}><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0
 export const INext = (p: P) => <S {...p}><path d="M5 5v14l10-7zM19 5v14" /></S>
 export const IBack = (p: P) => <S {...p}><path d="M19 12H5M11 6l-6 6 6 6" /></S>
 export const IFilter = (p: P) => <S {...p}><path d="M4 6h16M7 12h10M10 18h4" /></S>
+export const IInfo = (p: P) => <S {...p}><circle cx="12" cy="12" r="9" /><path d="M12 11v5.5M12 7.5v.5" /></S>
 export const IStar = (p: P) => <S {...p}><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" /></S>

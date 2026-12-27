@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Player from './Player'
 import Greeting from './Greeting'
 import Hero, { type Slide } from './Hero'
@@ -8,7 +8,9 @@ import Wrapped, { WrappedBanner, wrappedAuto, wrappedOpen } from './Wrapped'
 import Picker, { type Item } from './Picker'
 import { DonateButton } from './Shop'
 import { GENRES, genresOf, norm } from './filters'
-import { FilmCard, FollowRow, PartsSheet, ReviewShelf, Shelf, ShelfSkeleton, TopShelf, ago, type Follow, type ReviewCard } from './FilmCard'
+import { FilmCard, FollowRow, ReviewShelf, Shelf, ShelfSkeleton, TopShelf, ago, type Follow, type ReviewCard } from './FilmCard'
+import FilmDetail from './FilmDetail'
+import { filmSlug } from './film-pages'
 import { buildGroups, fresh, partLabel, single, target, type Group } from './groups'
 import { pick as alive } from './dead'
 import Search from './Search'
@@ -198,6 +200,8 @@ export default function App({ tv }: { tv: boolean }) {
   })()
   const next = nextVid ? () => setPlaying(nextVid) : undefined
   const playFromSheet = (v: Video) => { setSheet(null); open(v) }
+  // Bấm thẻ phim: mở bảng thông tin (TV: phát luôn cho đỡ bấm remote)
+  const openCard = (v: Video) => tv ? open(v) : setSheet(groupOf(v))
 
   const filtered = kind !== 'all' || country !== 'all' || genre !== 'all' || ch !== 'all' || !!q.trim()
   const clearAll = () => { setKind('all'); setCountry('all'); setGenre('all'); setCh('all'); setQ('') }
@@ -270,6 +274,22 @@ export default function App({ tv }: { tv: boolean }) {
     for (const c of ['han', 'trung', 'nhat', 'khac', 'han', 'trung', 'nhat', 'han', 'trung']) { const g = fresh.find(g => head(g).country === c && !used.has(g.key)); if (g) add(g, 'Mới lên rạp') }
     return out
   }, [data, cont, shelves, all, rowOf, st])
+
+  // Bảng thông tin phim: nước/loại/thể loại, bài nhận xét của Rạp, phim tương tự
+  const reviewBySlug = useMemo(() => new Map(reviewCards.map(c => [c.slug, c])), [reviewCards])
+  const closeSheet = useCallback(() => setSheet(null), [])
+  const sheetInfo = useMemo(() => {
+    const r = sheet && rowOf.get((sheet.main[0] ?? sheet.all[0]).id)
+    return r ? { country: r.country, kind: r.k, genres: r.g.map(x => GL[x]).filter(Boolean) } : undefined
+  }, [sheet, rowOf, GL])
+  const sheetRelated = useMemo(() => {
+    const r = sheet && rowOf.get((sheet.main[0] ?? sheet.all[0]).id)
+    if (!r) return []
+    const now = Date.now()
+    return all.filter(g => g.key !== sheet.key && !g.main.every(v => st.watched[v.id]))
+      .map(g => { const h = head(g); return { g, sc: h.g.filter(x => r.g.includes(x)).length * 2 + +(h.country === r.country) * 1.5 + +(h.k === r.k) + +(h.ch === r.ch) * 0.5 - (now - Date.parse(g.latest)) / 864e5 * 0.05 } })
+      .sort((a, b) => b.sc - a.sc).slice(0, 6).map(x => x.g)
+  }, [sheet?.key, all, rowOf])
 
   // Có thể Hêu thích (bên cạnh trình phát): cùng thể loại / kênh / nước, chưa xem hết
   const related = useMemo(() => {
@@ -446,17 +466,17 @@ export default function App({ tv }: { tv: boolean }) {
             </div>
           </section>
           <FollowRow items={follow} st={st} onPlay={open} onParts={setSheet} />
-          {shelves.slice(0, 1).map(sh => <Shelf key={sh.id} title={sh.title} sub="Chọn theo gu phim Hêu hay xem" items={sh.items} st={st} chName={chName} onPlay={open} onParts={setSheet} />)}
+          {shelves.slice(0, 1).map(sh => <Shelf key={sh.id} title={sh.title} sub="Chọn theo gu phim Hêu hay xem" items={sh.items} st={st} chName={chName} onPlay={openCard} onParts={setSheet} />)}
           {!tv && <ReviewShelf items={reviewCards} />}
-          <TopShelf title={<>🔥 Top 10 đang hot</>} sub="Nhiều kênh cùng review, ra tập mới đều trong 2 tuần qua" items={top10} st={st} onPlay={open} />
-          {shelves.slice(1).map(sh => <Shelf key={sh.id} title={sh.title} items={sh.items} st={st} chName={chName} onPlay={open} onParts={setSheet} onMore={sh.more} />)}
+          <TopShelf title={<>🔥 Top 10 đang hot</>} sub="Nhiều kênh cùng review, ra tập mới đều trong 2 tuần qua" items={top10} st={st} onPlay={openCard} />
+          {shelves.slice(1).map(sh => <Shelf key={sh.id} title={sh.title} items={sh.items} st={st} chName={chName} onPlay={openCard} onParts={setSheet} onMore={sh.more} />)}
           <div className="text-center mt-4">
             <button onClick={() => { setGrid(true); scrollTo({ top: 0 }) }} className="glass inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold">Xem tất cả phim mới nhất</button>
           </div>
         </>}
 
         {!shelfMode && <div className={`grid gap-x-5 gap-y-8 ${tv ? 'grid-cols-4' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'}`}>
-          {items.slice(0, limit).map(g => <FilmCard key={g.key} g={g} st={st} chName={chName} onPlay={open} onParts={setSheet}
+          {items.slice(0, limit).map(g => <FilmCard key={g.key} g={g} st={st} chName={chName} onPlay={tab === 'cont' ? open : openCard} onParts={setSheet}
             onRemove={tab === 'cont' ? () => clearProg(g.all.map(v => v.id)) : undefined} />)}
         </div>}
         {!shelfMode && items.length > limit && (
@@ -503,7 +523,8 @@ export default function App({ tv }: { tv: boolean }) {
       {playing && <Player v={playing} chName={chName} onClose={close} onNext={next} g={pg && pg.all.length > 1 ? pg : null}
         nextName={nextVid && (pg && pg.main.includes(nextVid) ? `${partLabel(pg, nextVid)} · ${pg.name}` : nextVid.name)}
         related={related} onPick={setPlaying} />}
-      {sheet && <PartsSheet g={sheet} st={st} chName={chName} onPlay={playFromSheet} onClose={() => setSheet(null)} />}
+      {sheet && <FilmDetail g={sheet} st={st} chName={chName} info={sheetInfo} review={reviewBySlug.get(filmSlug(sheet.main[0] ?? sheet.all[0]))}
+        related={sheetRelated} onPlay={playFromSheet} onOpen={setSheet} onClose={closeSheet} />}
       {wrap && data && <Wrapped rows={rows} st={st} groups={G} chName={chName} onClose={() => setWrap(false)} />}
       {showSync && <SyncDialog onClose={() => setShowSync(false)} />}
       {picker === 'ch' && <Picker title="Chọn kênh" value={ch} onChange={x => { setCh(x); scrollTo({ top: 0 }) }} onClose={() => setPicker('')} sortByCount

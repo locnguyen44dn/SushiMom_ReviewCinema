@@ -5,6 +5,7 @@ import { partLabel, subtitle, type Group } from './groups'
 import { ago } from './FilmCard'
 import { markDead } from './dead'
 import { IBookmark, IChevL, IChevR, ILayers, IPlay } from './icons'
+import { filmTitle } from './names'
 
 export type Slide = { g: Group; v: Video; tag: string; genres: string[] }
 const FLAG: Record<string, string> = { han: '🇰🇷 Hàn Quốc', trung: '🇨🇳 Trung Quốc', nhat: '🇯🇵 Nhật Bản', khac: '🌏 Âu Mỹ & khác' }
@@ -73,6 +74,9 @@ export default function Hero({ slides: cands, st, chName, eyebrow, onPlay, onPar
   const saved = g.all.some(x => st.saved[x.id])
   const save = () => saved ? g.all.filter(x => st.saved[x.id]).forEach(x => toggle('saved', x.id)) : toggle('saved', v.id)
   const sub = subtitle(v)
+  const ft = filmTitle(g.name)
+  // Tên dài thì chữ nhỏ lại, tránh tràn 3 dòng rồi bị cắt
+  const size = ft.title.length > 60 ? 'text-[24px] sm:text-4xl lg:text-[44px]' : ft.title.length > 34 ? 'text-[27px] sm:text-[42px] lg:text-[52px]' : 'text-[32px] sm:text-5xl lg:text-6xl'
   const glassBtn = 'glass shrink-0 inline-flex items-center justify-center gap-2 px-3.5 sm:px-5 py-3 rounded-xl text-sm font-semibold transition'
 
   return (
@@ -93,16 +97,19 @@ export default function Hero({ slides: cands, st, chName, eyebrow, onPlay, onPar
         [mask-image:linear-gradient(180deg,#000_55%,transparent)] md:[mask-image:linear-gradient(90deg,transparent,#000_42%,#000_88%,transparent),linear-gradient(180deg,#000_70%,transparent)] md:[mask-composite:intersect] md:[-webkit-mask-composite:source-in]"
         aria-hidden="true">
         {slides.map((s, k) => (
-          <Backdrop key={s.v.id} id={s.v.id} className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${k === i ? 'opacity-100' : 'opacity-0'}`} />
+          // scale: cắt bớt dải chữ mà kênh in sẵn ở mép trên/dưới ảnh YouTube (hay đè lên thanh menu)
+          <Backdrop key={s.v.id} id={s.v.id} className={`absolute inset-0 w-full h-full object-cover scale-[1.18] transition-opacity duration-1000 ${k === i ? 'opacity-100' : 'opacity-0'}`} />
         ))}
-        <div className="absolute inset-0 bg-gradient-to-b from-night/70 via-transparent to-transparent h-32" />
+        <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-night/95 via-night/60 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-night/80 to-transparent md:hidden" />
       </div>
 
       {/* Nội dung */}
       <div className="relative md:absolute md:inset-0 max-w-7xl mx-auto px-4 md:flex md:items-end md:pb-16 -mt-24 md:mt-0">
         <div key={v.id} className="hero-in max-w-2xl space-y-3.5">
           <p className="eyebrow text-gold-soft/90 flex items-center gap-2"><span className="w-6 h-px bg-gold/70" />{cur.tag}</p>
-          <h2 className="font-display text-[30px] leading-[1.12] sm:text-5xl lg:text-6xl font-black tracking-tight line-clamp-3 drop-shadow-[0_4px_24px_#000a]">{g.name}</h2>
+          <h2 className={`font-display ${size} leading-[1.12] font-black tracking-tight line-clamp-3 drop-shadow-[0_4px_24px_#000a]`}>{ft.title}</h2>
+          {ft.tag && <p className="text-sm sm:text-base text-zinc-200/90 font-medium line-clamp-2 max-w-xl -mt-1">{ft.tag}</p>}
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-zinc-300">
             <span>{FLAG[v.country]}</span><span className="text-zinc-600">•</span>
             <span className="truncate max-w-[14rem]">{chName[v.ch]}</span><span className="text-zinc-600">•</span>
@@ -110,7 +117,7 @@ export default function Hero({ slides: cands, st, chName, eyebrow, onPlay, onPar
             {parts > 1 && <><span className="text-zinc-600">•</span><span className="text-gold-soft font-semibold">{parts} phần</span></>}
             {cur.genres.slice(0, 2).map(x => <span key={x} className="px-2 py-0.5 rounded-md border border-white/15 text-xs text-zinc-300">{x}</span>)}
           </div>
-          {sub.length > 14 && <p className="text-sm sm:text-[15px] text-zinc-300/90 leading-relaxed line-clamp-2 max-w-xl">{sub}</p>}
+          {!ft.tag && sub.length > 14 && <p className="text-sm sm:text-[15px] text-zinc-300/90 leading-relaxed line-clamp-2 max-w-xl">{sub}</p>}
           {doing && pct > 0 && (
             <div className="flex items-center gap-3 max-w-sm">
               <div className="flex-1 h-1.5 rounded-full bg-white/15 overflow-hidden"><div className="h-full bg-gold shadow-[0_0_10px_#e8c26b]" style={{ width: `${pct}%` }} /></div>

@@ -18,7 +18,11 @@ export function markDead(id: string) {
   subs.forEach(f => f())
 }
 export const useDead = () => useSyncExternalStore(cb => { subs.add(cb); return () => { subs.delete(cb) } }, () => ver)
-export const checkThumb = (id: string) => (e: SyntheticEvent<HTMLImageElement>) => { if (e.currentTarget.naturalWidth <= 120) markDead(id) }
+export const checkThumb = (id: string) => (e: SyntheticEvent<HTMLImageElement>) => {
+  const im = e.currentTarget
+  im.parentElement?.classList.remove('skel') // ảnh đã hiện: tắt hiệu ứng đang tải
+  if (im.naturalWidth <= 120) markDead(id)
+}
 
 // Như target() nhưng bỏ qua video đã chết; cả bộ đều chết thì trả về undefined (ẩn thẻ)
 export function pick(g: Group, st: St): Video | undefined {

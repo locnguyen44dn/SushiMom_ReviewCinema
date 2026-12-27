@@ -431,7 +431,7 @@ export default function App({ tv }: { tv: boolean }) {
 
         {data && shelfMode && <>
           <section className="mb-10" aria-label="Khám phá">
-            <div className="flex lg:grid lg:grid-cols-8 gap-3 overflow-x-auto no-scrollbar -mx-4 px-4 lg:mx-0 lg:px-0 py-1">
+            <div className="flex lg:grid lg:grid-cols-7 gap-3 overflow-x-auto no-scrollbar -mx-4 px-4 lg:mx-0 lg:px-0 py-1">
               {tiles.map(t => (
                 <button key={t.k} onClick={t.go}
                   className={`group relative shrink-0 w-36 lg:w-auto h-[88px] rounded-2xl overflow-hidden text-left px-3.5 py-3 flex flex-col justify-end ring-1 ring-white/10 bg-gradient-to-br ${t.tint} to-white/[.02] hover:ring-gold/50 hover:-translate-y-0.5 transition duration-300`}>

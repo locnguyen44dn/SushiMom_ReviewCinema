@@ -7,6 +7,7 @@ import { checkThumb, pick, useDead } from './dead'
 import { PartRow, ago, thumb } from './FilmCard'
 import { ShopPicks } from './Shop'
 import { filmSlug } from './film-pages'
+import { filmTitle } from './names'
 import { IBack, IBookmark, ICast, ICheck, ICheckCircle, IMoon, INext, IPlay } from './icons'
 
 declare global { interface Window { YT: any; onYouTubeIframeAPIReady: () => void } }
@@ -171,7 +172,8 @@ export default function Player({ v, chName: chMap, onClose, onNext, nextName, g,
             <div className="px-4 md:px-0 pt-5 space-y-4">
               <div>
                 {(parts && pi >= 0 || v.eps) && <p className="eyebrow text-gold/80 mb-1.5">{parts && pi >= 0 ? `${g ? partLabel(g, v) : `Phần ${pi + 1}`} · ${pi + 1}/${parts.length}` : v.eps}</p>}
-                <h2 className="font-display text-2xl md:text-3xl font-black leading-tight tracking-tight">{g?.name ?? v.name}</h2>
+                <h2 className="font-display text-2xl md:text-3xl font-black leading-tight tracking-tight">{filmTitle(g?.name ?? v.name).title}</h2>
+                {filmTitle(g?.name ?? v.name).tag && <p className="mt-1 text-sm text-zinc-300/90">{filmTitle(g?.name ?? v.name).tag}</p>}
                 <p className="mt-1.5 text-sm text-zinc-400">{chName} · {ago(v.pub)}<span className="tv:hidden"> · <a href={`./phim/${filmSlug(v)}.html`} className="inline-block py-1 text-gold-soft/90 hover:text-gold-soft">Trang phim ›</a></span></p>
               </div>
               {parts && (
@@ -258,12 +260,12 @@ export default function Player({ v, chName: chMap, onClose, onNext, nextName, g,
 function RelatedRow({ g, v, ch, onPick }: { g: Group; v: Video; ch: Record<string, string>; onPick: (v: Video) => void }) {
   return (
     <button onClick={() => onPick(v)} className="group min-w-0 flex gap-3 p-1.5 rounded-xl text-left hover:bg-white/5 transition">
-      <div className="relative w-36 shrink-0 aspect-video rounded-lg overflow-hidden bg-white/5 ring-1 ring-white/10 group-hover:ring-gold/50 transition">
+      <div className="skel relative w-36 shrink-0 aspect-video rounded-lg overflow-hidden ring-1 ring-white/10 group-hover:ring-gold/50 transition">
         <img src={thumb(v.id)} alt="" loading="lazy" onLoad={checkThumb(v.id)} className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
         {g.main.length > 1 && <span className="absolute bottom-1 right-1 text-[10px] font-semibold rounded bg-black/70 px-1">{g.main.length} phần</span>}
       </div>
       <div className="min-w-0 py-0.5">
-        <p className="text-sm font-semibold leading-snug line-clamp-2 group-hover:text-gold-soft transition-colors">{g.name}</p>
+        <p className="text-sm font-semibold leading-snug line-clamp-2 group-hover:text-gold-soft transition-colors">{filmTitle(g.name).title}</p>
         <p className="mt-1 text-xs text-zinc-500 truncate">{ch[v.ch]} · {ago(g.latest)}</p>
       </div>
     </button>

@@ -4,6 +4,7 @@ import { dropFollow, toggle, type St } from './store'
 import { fresh, partLabel, subtitle, target, type Group } from './groups'
 import { checkThumb, isDead, pick, useDead } from './dead'
 import { IBookmark, ICheck, IChevL, IChevR, ILayers, IPlay, IX } from './icons'
+import { filmTitle } from './names'
 
 export function ago(iso: string) {
   const m = (Date.now() - Date.parse(iso)) / 60000
@@ -45,6 +46,7 @@ function Card({ g, st, chName, onPlay, onParts, onRemove, className = '', v }: C
   const saved = g.all.filter(x => st.saved[x.id])
   const save = () => saved.length ? saved.forEach(x => toggle('saved', x.id)) : toggle('saved', v.id)
   const label = partLabel(g, v)
+  const ft = filmTitle(g.name)
   return (
     <article className={`group ${className}`}>
       <button onClick={() => onPlay(v)} className="block w-full text-left rounded-xl">
@@ -53,7 +55,7 @@ function Card({ g, st, chName, onPlay, onParts, onRemove, className = '', v }: C
             <div className="absolute inset-x-5 -top-2 h-6 rounded-t-xl bg-gold/10 border border-gold/15" />
             <div className="absolute inset-x-2.5 -top-1 h-6 rounded-t-xl bg-gold/25 border border-gold/25" />
           </>}
-          <div className="relative aspect-video rounded-xl overflow-hidden bg-white/5 ring-1 ring-white/10 shadow-lg shadow-black/40 transition duration-300 group-hover:ring-gold/60 group-hover:shadow-[0_14px_40px_-10px_#e8c26b55] group-hover:-translate-y-0.5">
+          <div className="skel relative aspect-video rounded-xl overflow-hidden ring-1 ring-white/10 shadow-lg shadow-black/40 transition duration-300 group-hover:ring-gold/60 group-hover:shadow-[0_14px_40px_-10px_#e8c26b55] group-hover:-translate-y-0.5">
             <img src={thumb(v.id)} alt="" loading="lazy" onLoad={checkThumb(v.id)}
               className={`w-full h-full object-cover transition duration-500 group-hover:scale-[1.06] ${allDone && touched ? 'opacity-70' : ''}`} />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-60 group-hover:opacity-90 transition" />
@@ -67,7 +69,8 @@ function Card({ g, st, chName, onPlay, onParts, onRemove, className = '', v }: C
             {parts > 1 && done > 0 ? <Bar pct={(done / parts) * 100} /> : p && !st.watched[v.id] && p.d > 0 && <Bar pct={(p.t / p.d) * 100} />}
           </div>
         </div>
-        <h3 className="mt-2.5 text-[15px] font-semibold leading-snug line-clamp-2 group-hover:text-gold-soft transition-colors">{g.name}</h3>
+        <h3 className={`mt-2.5 text-[15px] font-semibold leading-snug group-hover:text-gold-soft transition-colors ${ft.tag ? 'line-clamp-1' : 'line-clamp-2'}`} title={g.name}>{ft.title}</h3>
+        {ft.tag && <p className="mt-0.5 text-[13px] text-zinc-400 leading-snug line-clamp-1">{ft.tag}</p>}
       </button>
       <div className="mt-1 flex items-center gap-1.5 text-xs text-zinc-400">
         <span className="truncate flex-1">{chName[v.ch]}{g.chs.length > 1 && ` +${g.chs.length - 1}`} · {ago(g.latest)}</span>
@@ -96,7 +99,7 @@ export function PartRow({ g, v, st, chName, on, dim, onPlay }: {
   return (
     <button onClick={() => onPlay(v)} aria-current={on || undefined}
       className={`group w-full flex items-center gap-3 p-2 rounded-xl text-left transition ${on ? 'bg-gold/10 ring-1 ring-gold/50' : 'hover:bg-white/5'} ${dim || gone ? 'opacity-55' : ''}`}>
-      <div className="relative w-28 shrink-0 aspect-video rounded-lg overflow-hidden bg-white/5">
+      <div className="skel relative w-28 shrink-0 aspect-video rounded-lg overflow-hidden">
         <img src={thumb(v.id)} alt="" loading="lazy" onLoad={checkThumb(v.id)} className="w-full h-full object-cover" />
         {p && !w && p.d > 0 && <Bar pct={(p.t / p.d) * 100} />}
         {w && !on && <span className="absolute inset-0 grid place-items-center bg-black/55 text-emerald-400"><ICheck className="w-6 h-6" /></span>}
@@ -135,7 +138,7 @@ export function PartsSheet({ g, st, chName, onPlay, onClose }: {
           <div className="relative flex items-start gap-3">
             <div className="flex-1 min-w-0">
               <p className="eyebrow text-gold/80">{g.main.length > 1 ? `${g.main.length} ${unit(g)}` : 'Bản mới nhất'}{done > 0 && ` · đã xem ${done}/${g.main.length}`}</p>
-              <h2 className="font-display text-xl font-bold leading-snug line-clamp-2 mt-1">{g.name}</h2>
+              <h2 className="font-display text-xl font-bold leading-snug line-clamp-2 mt-1">{filmTitle(g.name).title}</h2>
               <p className="text-xs text-zinc-400 mt-1 truncate">{g.chs.map(c => chName[c]).join(', ')}</p>
             </div>
             <button onClick={onClose} className="p-2 rounded-full glass" title="Đóng"><IX className="w-4 h-4" /></button>
@@ -164,11 +167,11 @@ function ShelfHead({ title, sub, onMore, scroller }: { title: React.ReactNode; s
   return (
     <div className="mb-3 flex items-end gap-3">
       <div className="min-w-0">
-        <h2 className="text-lg sm:text-xl font-bold tracking-tight flex items-center gap-2.5"><span className="w-1 h-5 rounded-full gold-bg shrink-0" />{title}</h2>
-        {sub && <p className="text-xs text-zinc-500 mt-0.5 ml-3.5">{sub}</p>}
+        <h2 className="text-[17px] sm:text-xl font-bold tracking-tight flex items-center gap-2.5 whitespace-nowrap"><span className="w-1 h-5 rounded-full gold-bg shrink-0" /><span className="truncate">{title}</span></h2>
+        {sub && <p className="text-xs text-zinc-500 mt-0.5 ml-3.5 line-clamp-1">{sub}</p>}
       </div>
       <div className="ml-auto flex items-center gap-1.5 shrink-0">
-        {onMore && <button onClick={onMore} className="text-sm font-medium text-gold-soft px-2.5 py-1 rounded-lg hover:bg-white/10 inline-flex items-center gap-0.5">Xem tất cả<IChevR className="w-4 h-4" /></button>}
+        {onMore && <button onClick={onMore} className="text-sm font-medium text-gold-soft px-2.5 py-1 rounded-lg hover:bg-white/10 inline-flex items-center gap-0.5 whitespace-nowrap"><span className="sm:hidden">Tất cả</span><span className="hidden sm:inline">Xem tất cả</span><IChevR className="w-4 h-4" /></button>}
         {scroller && <><button className={arrow} onClick={() => go(-1)} aria-label="Cuộn trái" tabIndex={-1}><IChevL className="w-4 h-4" /></button>
           <button className={arrow} onClick={() => go(1)} aria-label="Cuộn phải" tabIndex={-1}><IChevR className="w-4 h-4" /></button></>}
       </div>
@@ -199,7 +202,7 @@ export function FollowRow({ items, st, onPlay, onParts }: {
           return (
             <div key={g.key} className="w-60 sm:w-72 shrink-0 snap-start group">
               <button onClick={() => onPlay(v)} className="block w-full text-left rounded-xl">
-                <div className="relative aspect-video rounded-xl overflow-hidden bg-white/5 ring-1 ring-gold/30 transition duration-300 group-hover:ring-gold/70 group-hover:shadow-[0_14px_40px_-10px_#e8c26b55]">
+                <div className="skel relative aspect-video rounded-xl overflow-hidden ring-1 ring-gold/30 transition duration-300 group-hover:ring-gold/70 group-hover:shadow-[0_14px_40px_-10px_#e8c26b55]">
                   <img src={thumb(v.id)} alt="" loading="lazy" onLoad={checkThumb(v.id)} className="w-full h-full object-cover group-hover:scale-[1.06] transition duration-500" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
                   <PlayDot size="w-11 h-11" />
@@ -209,7 +212,7 @@ export function FollowRow({ items, st, onPlay, onParts }: {
                   </div>
                   {parts > 1 && <Bar pct={(done / parts) * 100} />}
                 </div>
-                <h3 className="mt-2 text-sm font-semibold truncate group-hover:text-gold-soft transition-colors">{g.name}</h3>
+                <h3 className="mt-2 text-sm font-semibold truncate group-hover:text-gold-soft transition-colors">{filmTitle(g.name).title}</h3>
               </button>
               <div className="flex items-center gap-1 text-xs text-zinc-500">
                 <span className="flex-1 truncate">{parts > 1 ? `Đã xem ${done}/${parts} ${unit(g)}` : 'Bản đầy đủ'}</span>
@@ -258,13 +261,13 @@ export function TopShelf({ title, sub, items, st, onPlay }: {
             <button key={g.key} onClick={() => onPlay(v)} className="group shrink-0 snap-start flex items-end text-left rounded-xl">
               <span className={`rank select-none mb-7 mr-1 ${i === 9 ? 'text-[84px] sm:text-[108px] tracking-[-0.1em]' : 'text-[100px] sm:text-[128px]'}`}>{i + 1}</span>
               <div className="relative w-52 sm:w-60">
-                <div className="relative aspect-video rounded-xl overflow-hidden bg-white/5 ring-1 ring-white/10 shadow-lg shadow-black/50 transition duration-300 group-hover:ring-gold/60 group-hover:-translate-y-0.5">
+                <div className="skel relative aspect-video rounded-xl overflow-hidden ring-1 ring-white/10 shadow-lg shadow-black/50 transition duration-300 group-hover:ring-gold/60 group-hover:-translate-y-0.5">
                   <img src={thumb(v.id)} alt="" loading="lazy" onLoad={checkThumb(v.id)} className="w-full h-full object-cover group-hover:scale-[1.06] transition duration-500" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
                   <PlayDot size="w-10 h-10" />
                   <span className={`${badge} absolute bottom-2 left-2 gold-bg`}>{why}</span>
                 </div>
-                <p className="mt-2 text-sm font-semibold line-clamp-1 group-hover:text-gold-soft transition-colors">{g.name}</p>
+                <p className="mt-2 text-sm font-semibold line-clamp-1 group-hover:text-gold-soft transition-colors">{filmTitle(g.name).title}</p>
               </div>
             </button>
           )
@@ -285,12 +288,12 @@ export function ReviewShelf({ items }: { items: ReviewCard[] }) {
       <div ref={ref} className={ROW}>
         {items.map(c => (
           <a key={c.slug} href={`./phim/${c.slug}.html`} className="group w-64 sm:w-72 shrink-0 snap-start block rounded-xl">
-            <div className="relative aspect-video rounded-xl overflow-hidden bg-white/5 ring-1 ring-gold/30 shadow-lg shadow-black/40 transition duration-300 group-hover:ring-gold/70 group-hover:shadow-[0_14px_40px_-10px_#e8c26b55] group-hover:-translate-y-0.5">
-              <img src={thumb(c.vid)} alt="" loading="lazy" className="w-full h-full object-cover transition duration-500 group-hover:scale-[1.06]" />
+            <div className="skel relative aspect-video rounded-xl overflow-hidden ring-1 ring-gold/30 shadow-lg shadow-black/40 transition duration-300 group-hover:ring-gold/70 group-hover:shadow-[0_14px_40px_-10px_#e8c26b55] group-hover:-translate-y-0.5">
+              <img src={thumb(c.vid)} alt="" loading="lazy" onLoad={e => e.currentTarget.parentElement?.classList.remove('skel')} className="w-full h-full object-cover transition duration-500 group-hover:scale-[1.06]" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
               <span className={`${badge} absolute top-2 left-2 gold-bg shadow`}>⭐ Nhận xét</span>
             </div>
-            <h3 className="mt-2.5 text-[15px] font-semibold leading-snug line-clamp-2 group-hover:text-gold-soft transition-colors">{c.name}</h3>
+            <h3 className="mt-2.5 text-[15px] font-semibold leading-snug line-clamp-2 group-hover:text-gold-soft transition-colors">{filmTitle(c.name).title}</h3>
             {c.cam && <p className="mt-1 text-[13px] text-zinc-400 leading-snug line-clamp-3 italic">“{c.cam}”</p>}
             <p className="mt-1.5 text-xs font-medium text-gold-soft inline-flex items-center gap-0.5">Đọc nhận xét<IChevR className="w-3.5 h-3.5" /></p>
           </a>

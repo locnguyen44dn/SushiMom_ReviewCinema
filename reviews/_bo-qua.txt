@@ -1,2 +1,3 @@
 # Phim agent không xác định được hoặc không nên viết (một slug mỗi dòng, sau # là ghi chú).
 # scripts/pick-film.mjs bỏ qua các slug này.
+dark-gathering  # thiếu nguồn phê bình đọc được (ANN/IMDb 403), 2026-12-28
